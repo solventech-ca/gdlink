@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[sub_resource type="RectangleShape2D" id="Side"]
+size = Vector2(40, 400)
+
+[sub_resource type="RectangleShape2D" id="Edge"]
+size = Vector2(960, 40)
+
+[node name="Bounds" type="StaticBody2D"]
+
+[node name="Left" type="CollisionShape2D" parent="."]
+position = Vector2(12, 305)
+shape = SubResource("Side")
+
+[node name="Right" type="CollisionShape2D" parent="."]
+position = Vector2(948, 305)
+shape = SubResource("Side")
+
+[node name="Top" type="CollisionShape2D" parent="."]
+position = Vector2(480, 124)
+shape = SubResource("Edge")
+
+[node name="Bottom" type="CollisionShape2D" parent="."]
+position = Vector2(480, 486)
+shape = SubResource("Edge")

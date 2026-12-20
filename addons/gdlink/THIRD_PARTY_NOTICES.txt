@@ -1,0 +1,45 @@
+GDLink - third-party notices
+============================
+
+GDLink itself is MIT-licensed (see LICENSE in this folder). Its native libraries
+(bin/gdlink_win64_release.dll, bin/linux/template_release/libgdlink.so,
+bin/web/threads/gdlink.wasm, bin/web/nothreads/gdlink.wasm) are built from GDLink's
+source together with the following third-party code.
+
+
+godot-cpp (C++ bindings for Godot's GDExtension API)
+https://github.com/godotengine/godot-cpp - version 10.0.0-stable (507ed9d)
+-----------------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) 2017-present Godot Engine contributors.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+Compiler runtime libraries
+--------------------------
+
+The libraries also contain small parts of their compilers' standard runtime
+libraries: the Microsoft C/C++ runtime (Windows), the GNU C++ runtime under the
+GCC Runtime Library Exception (Linux), and LLVM libc++ / libc++abi under the
+Apache License 2.0 with LLVM Exceptions as shipped with Emscripten 4.0.20 (web).
+Their licences permit this use without further notices; they are named here for
+completeness.

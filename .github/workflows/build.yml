@@ -1,0 +1,158 @@
+# Checks the public checkout without private tooling or secrets.
+name: Build and check
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+env:
+  GODOT_CPP_COMMIT: 507ed9d840c01a3c5b2a39af8bb4000bfac30bf5
+  GODOT_VERSION: 4.7.2-stable
+  GUT_COMMIT: 8255c6305761754748f9fd641da5fd8f51c1708a # GUT v9.5.0 (MIT), test framework
+jobs:
+  build:
+    name: Build and run (${{ matrix.platform }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: linux
+          - os: windows-latest
+            platform: windows
+    steps:
+      - name: Check out GDLink
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Get pinned godot-cpp and SCons
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --no-checkout https://github.com/godotengine/godot-cpp.git ../godot-cpp
+          git -C ../godot-cpp checkout --detach "$GODOT_CPP_COMMIT"
+          python -m pip install scons==4.9.1
+      - name: Build the native library
+        shell: bash
+        working-directory: src
+        run: python -m SCons platform=${{ matrix.platform }} target=template_debug godot_cpp=../../godot-cpp -j4
+      - name: Install the library
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${{ matrix.platform }}" = windows ]; then
+            mkdir -p addons/gdlink/bin
+            cp bin/windows/template_debug/gdlink.dll addons/gdlink/bin/gdlink_win64_debug.dll
+          else
+            mkdir -p addons/gdlink/bin/linux/template_release
+            cp bin/linux/template_debug/libgdlink.so addons/gdlink/bin/linux/template_release/libgdlink.so
+          fi
+      - name: Get Godot and verify release checksum
+        shell: python
+        run: |
+          import hashlib, os, pathlib, stat, urllib.request, zipfile
+          version = os.environ['GODOT_VERSION']
+          suffix = 'win64.exe.zip' if os.name == 'nt' else 'linux.x86_64.zip'
+          name = f'Godot_v{version}_{suffix}'
+          base = f'https://github.com/godotengine/godot-builds/releases/download/{version}/'
+          archive = pathlib.Path('godot.zip')
+          urllib.request.urlretrieve(base + name, archive)
+          sums = urllib.request.urlopen(base + 'SHA512-SUMS.txt', timeout=60).read().decode()
+          expected = next(line.split()[0] for line in sums.splitlines() if line.split()[-1].lstrip('*') == name)
+          if hashlib.sha512(archive.read_bytes()).hexdigest().lower() != expected.lower():
+              raise RuntimeError('Godot archive checksum mismatch')
+          destination = pathlib.Path('.godot-engine').resolve()
+          destination.mkdir()
+          with zipfile.ZipFile(archive) as bundle:
+              for entry in bundle.infolist():
+                  if not (destination / entry.filename).resolve().is_relative_to(destination):
+                      raise RuntimeError('Invalid archive path')
+              bundle.extractall(destination)
+          executable = next(destination.rglob('*_console.exe')) if os.name == 'nt' else next(destination.rglob('Godot_*_linux.x86_64'))
+          executable.chmod(executable.stat().st_mode | stat.S_IXUSR)
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as env:
+              env.write(f'GODOT_BIN={executable}\n')
+      - name: Import, load, check catalogue and run examples
+        shell: bash
+        run: python .github/scripts/check_addon.py --godot "$GODOT_BIN"
+      - name: Get GUT (pinned)
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --no-checkout https://github.com/bitwes/Gut.git ../gut
+          git -C ../gut checkout --detach "$GUT_COMMIT"
+          cp -r ../gut/addons/gut addons/gut
+      - name: Unit tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$GODOT_BIN" --headless --path . --import > import.log 2>&1 || (cat import.log; exit 1)
+          "$GODOT_BIN" --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests/unit -gprefix=test_ -gsuffix=.gd -gexit
+      # Timings on shared runners vary a lot; this step reports them and never fails the pull request.
+      - name: Performance checks (report only)
+        continue-on-error: true
+        shell: bash
+        run: |
+          "$GODOT_BIN" --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests/perf -gprefix=test_ -gsuffix=.gd -gexit
+  cpp:
+    name: C++ format and clang-tidy
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out GDLink
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Get pinned tools
+        shell: bash
+        run: python -m pip install scons==4.9.1 clang-format==22.1.8 clang-tidy==22.1.8
+      - name: clang-format (rules in src/.clang-format)
+        shell: bash
+        run: python .github/scripts/check_cpp.py format
+      - name: Get pinned godot-cpp
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --no-checkout https://github.com/godotengine/godot-cpp.git ../godot-cpp
+          git -C ../godot-cpp checkout --detach "$GODOT_CPP_COMMIT"
+      # clang-tidy needs the generated godot-cpp headers (written by the build) and the compile database.
+      - name: Build and write the compile database
+        shell: bash
+        working-directory: src
+        run: |
+          set -euo pipefail
+          python -m SCons platform=linux target=template_debug godot_cpp=../../godot-cpp -j4
+          python -m SCons platform=linux target=template_debug godot_cpp=../../godot-cpp compiledb=yes compile_commands.json
+      - name: clang-tidy (rules in src/.clang-tidy)
+        shell: bash
+        run: python .github/scripts/check_cpp.py tidy
+  lint:
+    name: Lint GDScript
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out GDLink
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: gdlint (size rules are warnings until the big files are split)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install gdtoolkit==4.5.0
+          python .github/scripts/lint_gdscript.py

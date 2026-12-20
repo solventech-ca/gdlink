@@ -1,0 +1,88 @@
+{
+  "fixture_format": 1,
+  "id": "paused_and_always",
+  "operation": "scheduler_scenario",
+  "source_revision": "c94cd48b10711970fe09797db3a61702b4dccf62",
+  "status": "native_execution_pending",
+  "description": "Paused gameplay keeps its inbox; ALWAYS UI continues, and gameplay observes held messages on resume.",
+  "initial": {
+    "fresh_scheduler": true,
+    "tick_rate": 60,
+    "graph_version": 2,
+    "runtimes": [
+      "S",
+      "P",
+      "UI"
+    ],
+    "registration_order": [
+      "S",
+      "P",
+      "UI"
+    ],
+    "tree_order": [
+      "P",
+      "S",
+      "UI"
+    ],
+    "process_modes": {
+      "S": "ALWAYS",
+      "P": "PAUSABLE",
+      "UI": "ALWAYS"
+    },
+    "tree_paused": true
+  },
+  "actions": [
+    {
+      "tick": 1,
+      "phase": "runtime",
+      "op": "send",
+      "actor": "S",
+      "target": "P",
+      "message": "m1",
+      "subject": "ping",
+      "body": "m1"
+    },
+    {
+      "tick": 1,
+      "phase": "runtime",
+      "op": "send",
+      "actor": "S",
+      "target": "UI",
+      "message": "ui1",
+      "subject": "ping",
+      "body": "ui1"
+    },
+    {
+      "tick": 2,
+      "phase": "after_tick",
+      "op": "set_tree_pause",
+      "value": false
+    }
+  ],
+  "drive": {
+    "kind": "manual_shared_ticks",
+    "count": 3,
+    "delta": 0.016666666666666666
+  },
+  "expected": {
+    "runtime_ticks": {
+      "P": [
+        3
+      ],
+      "S": [
+        1,
+        2,
+        3
+      ],
+      "UI": [
+        1,
+        2,
+        3
+      ]
+    },
+    "first_observed_tick": {
+      "P.m1": 3,
+      "UI.ui1": 2
+    }
+  }
+}

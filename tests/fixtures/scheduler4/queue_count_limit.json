@@ -1,0 +1,52 @@
+{
+  "fixture_format": 1,
+  "id": "queue_count_limit",
+  "operation": "scheduler_scenario",
+  "source_revision": "c94cd48b10711970fe09797db3a61702b4dccf62",
+  "status": "native_execution_pending",
+  "description": "Isolate envelope count cap before delivery to avoid confusing it with per-inbox overflow.",
+  "initial": {
+    "fresh_scheduler": true,
+    "tick_rate": 60,
+    "graph_version": 2,
+    "runtimes": [
+      "S",
+      "R"
+    ],
+    "registration_order": [
+      "S",
+      "R"
+    ],
+    "tree_order": [
+      "S",
+      "R"
+    ]
+  },
+  "actions": [
+    {
+      "tick": 1,
+      "phase": "runtime",
+      "op": "send_sequence",
+      "actor": "S",
+      "target": "R",
+      "prefix": "q",
+      "count": 4097,
+      "subject": "ping",
+      "body_template": "q{index}"
+    }
+  ],
+  "drive": {
+    "kind": "manual_shared_ticks",
+    "count": 1,
+    "delta": 0.016666666666666666
+  },
+  "expected": {
+    "queued": 4096,
+    "sent_delta": 4096,
+    "dropped_queue_delta": 1,
+    "dropped_size_delta": 0,
+    "newest_dropped": [
+      "q4097"
+    ]
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "fixture_format": 1,
+  "id": "local_timer_paused",
+  "operation": "scheduler_scenario",
+  "source_revision": "c94cd48b10711970fe09797db3a61702b4dccf62",
+  "status": "native_execution_pending",
+  "description": "A pausable runtime does not advance its local Timer while paused; resumes by one period.",
+  "initial": {
+    "fresh_scheduler": true,
+    "tick_rate": 60,
+    "graph_version": 2,
+    "runtimes": [
+      "S",
+      "R"
+    ],
+    "registration_order": [
+      "S",
+      "R"
+    ],
+    "tree_order": [
+      "S",
+      "R"
+    ],
+    "process_modes": {
+      "S": "ALWAYS",
+      "R": "PAUSABLE"
+    },
+    "tree_paused": true,
+    "local_timers": {
+      "R": {
+        "elapsed_seconds": 0,
+        "running": true,
+        "paused": false
+      }
+    }
+  },
+  "actions": [
+    {
+      "tick": 2,
+      "phase": "after_tick",
+      "op": "set_tree_pause",
+      "value": false
+    }
+  ],
+  "drive": {
+    "kind": "manual_shared_ticks",
+    "count": 3,
+    "delta": 0.016666666666666666
+  },
+  "expected": {
+    "local_elapsed_seconds": {
+      "R": 0.016666666666666666
+    },
+    "tolerance": 1e-09
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "fixture_format": 1,
+  "id": "physics_accumulator_halves",
+  "operation": "scheduler_scenario",
+  "source_revision": "c94cd48b10711970fe09797db3a61702b4dccf62",
+  "status": "native_execution_pending",
+  "description": "Two half-period native physics advances produce exactly one shared tick.",
+  "initial": {
+    "fresh_scheduler": true,
+    "tick_rate": 60,
+    "graph_version": 2,
+    "runtimes": [
+      "S",
+      "R"
+    ],
+    "registration_order": [
+      "S",
+      "R"
+    ],
+    "tree_order": [
+      "S",
+      "R"
+    ]
+  },
+  "actions": [],
+  "drive": {
+    "kind": "native_physics_accumulator",
+    "scaled_deltas": [
+      0.008333333333333333,
+      0.008333333333333333
+    ]
+  },
+  "expected": {
+    "ticks_delta": 1,
+    "runtime_tick_delta_each": 0.016666666666666666,
+    "tolerance": 1e-09
+  }
+}

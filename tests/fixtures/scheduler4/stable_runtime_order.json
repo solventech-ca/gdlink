@@ -1,0 +1,48 @@
+{
+  "fixture_format": 1,
+  "id": "stable_runtime_order",
+  "operation": "scheduler_scenario",
+  "source_revision": "c94cd48b10711970fe09797db3a61702b4dccf62",
+  "status": "native_execution_pending",
+  "description": "Runtime execution follows registration order independently of tree order.",
+  "initial": {
+    "fresh_scheduler": true,
+    "tick_rate": 60,
+    "graph_version": 2,
+    "runtimes": [
+      "A",
+      "B",
+      "C"
+    ],
+    "registration_order": [
+      "C",
+      "A",
+      "B"
+    ],
+    "tree_order": [
+      "A",
+      "B",
+      "C"
+    ]
+  },
+  "actions": [],
+  "drive": {
+    "kind": "manual_shared_ticks",
+    "count": 2,
+    "delta": 0.016666666666666666
+  },
+  "expected": {
+    "runtime_order_by_tick": {
+      "1": [
+        "C",
+        "A",
+        "B"
+      ],
+      "2": [
+        "C",
+        "A",
+        "B"
+      ]
+    }
+  }
+}

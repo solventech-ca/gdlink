@@ -1,0 +1,45 @@
+{
+  "fixture_format": 1,
+  "id": "warning_throttle",
+  "operation": "scheduler_scenario",
+  "source_revision": "c94cd48b10711970fe09797db3a61702b4dccf62",
+  "status": "contract_resolution_pending",
+  "description": "Overflows must not flood logs; total drops remain observable.",
+  "initial": {
+    "fresh_scheduler": true,
+    "tick_rate": 60,
+    "graph_version": 2,
+    "runtimes": [
+      "S",
+      "R"
+    ],
+    "registration_order": [
+      "S",
+      "R"
+    ],
+    "tree_order": [
+      "S",
+      "R"
+    ]
+  },
+  "actions": [
+    {
+      "tick": 1,
+      "phase": "runtime",
+      "op": "overflow_burst",
+      "actor": "S",
+      "limit": "queue",
+      "excess": 1000
+    }
+  ],
+  "drive": {
+    "kind": "manual_shared_ticks",
+    "count": 2,
+    "delta": 0.016666666666666666
+  },
+  "expected": {
+    "warning_maximum_per_reason_per_second": 1,
+    "drop_count_reports_all_excess": true
+  },
+  "contract_question": "Specify whether warning text reports cumulative or interval drops and how suppressed drops become visible; use monotonic warning clock, not scaled game time."
+}

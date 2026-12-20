@@ -1,0 +1,243 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://examples/shared/Stage.tscn" id="1"]
+
+[node name="Main" type="Node2D"]
+
+[node name="Stage" parent="." instance=ExtResource("1")]
+
+[node name="Number" type="Label" parent="."]
+offset_left = 750
+offset_top = 49
+offset_right = 928
+offset_bottom = 95
+theme_override_colors/font_color = Color(0.43137, 0.90588, 0.82353, 1)
+theme_override_font_sizes/font_size = 19
+text = "02   /   06"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Heading" type="Label" parent="."]
+offset_left = 32
+offset_top = 43
+offset_right = 752
+offset_bottom = 97
+theme_override_colors/font_color = Color(0.91373, 0.96078, 0.98039, 1)
+theme_override_font_sizes/font_size = 34
+text = "Show and hide a help panel"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Controls" type="Label" parent="."]
+offset_left = 32
+offset_top = 94
+offset_right = 928
+offset_bottom = 129
+theme_override_colors/font_color = Color(0.75686, 0.84706, 0.9098, 1)
+theme_override_font_sizes/font_size = 19
+text = "Press H to hide the panel. Press S to show it again."
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Inspect" type="Label" parent="."]
+offset_left = 32
+offset_top = 484
+offset_right = 482
+offset_bottom = 518
+theme_override_colors/font_color = Color(0.40392, 0.89412, 0.81176, 1)
+theme_override_font_sizes/font_size = 16
+text = "SELECT   /   HelpPanel"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Graph" type="Label" parent="."]
+offset_left = 32
+offset_top = 520
+offset_right = 928
+offset_bottom = 565
+theme_override_colors/font_color = Color(0.91373, 0.96078, 0.98039, 1)
+theme_override_font_sizes/font_size = 21
+text = "Keyboard   →   AND   →   Visibility"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Experiment" type="Label" parent="."]
+offset_left = 362
+offset_top = 484
+offset_right = 928
+offset_bottom = 518
+theme_override_colors/font_color = Color(0.69412, 0.79216, 0.85882, 1)
+theme_override_font_sizes/font_size = 16
+text = "Compare the two Visibility settings."
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="HiddenHint" type="Label" parent="."]
+offset_left = 40
+offset_top = 260
+offset_right = 920
+offset_bottom = 344
+theme_override_colors/font_color = Color(0.60392, 0.72549, 0.79216, 1)
+theme_override_font_sizes/font_size = 26
+text = "Press S to show help"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HelpPanel" type="ColorRect" parent="."]
+offset_left = 192
+offset_top = 205
+offset_right = 768
+offset_bottom = 405
+mouse_filter = 2
+color = Color(0.11765, 0.27059, 0.33725, 1)
+metadata/logic_bricks_data = {
+"bricks": [{
+"editor": {
+"position": Vector2(0, 50),
+"size": Vector2(520, 220),
+"title": "H  /  On Press"
+},
+"enabled": true,
+"id": "h_input",
+"props": {
+"key": "H",
+"trigger_mode": "On Press"
+},
+"state_mask": 1,
+"type": "keyboard"
+}, {
+"editor": {
+"position": Vector2(620, 50),
+"size": Vector2(320, 125),
+"title": "AND"
+},
+"enabled": true,
+"id": "h_gate",
+"props": {},
+"state_mask": 1,
+"type": "and"
+}, {
+"editor": {
+"position": Vector2(1040, 50),
+"size": Vector2(520, 350),
+"title": "Hide help"
+},
+"enabled": true,
+"id": "h_action",
+"props": {
+"visible": false
+},
+"state_mask": 1,
+"type": "visibility"
+}, {
+"editor": {
+"position": Vector2(0, 550),
+"size": Vector2(520, 220),
+"title": "S  /  On Press"
+},
+"enabled": true,
+"id": "s_input",
+"props": {
+"key": "S",
+"trigger_mode": "On Press"
+},
+"state_mask": 1,
+"type": "keyboard"
+}, {
+"editor": {
+"position": Vector2(620, 550),
+"size": Vector2(320, 125),
+"title": "AND"
+},
+"enabled": true,
+"id": "s_gate",
+"props": {},
+"state_mask": 1,
+"type": "and"
+}, {
+"editor": {
+"position": Vector2(1040, 550),
+"size": Vector2(520, 350),
+"title": "Show help"
+},
+"enabled": true,
+"id": "s_action",
+"props": {
+"visible": true
+},
+"state_mask": 1,
+"type": "visibility"
+}],
+"connections": [{
+"from": "h_input",
+"to": "h_gate",
+"to_port": 0
+}, {
+"from": "h_gate",
+"to": "h_action",
+"to_port": 0
+}, {
+"from": "s_input",
+"to": "s_gate",
+"to_port": 0
+}, {
+"from": "s_gate",
+"to": "s_action",
+"to_port": 0
+}],
+"format": "gdlink.graph",
+"states": {
+"active_state_color": "ff3333ff",
+"state_colors": {},
+"state_names": {},
+"state_view_mode": "side_by_side"
+},
+"version": 2
+}
+metadata/initial_state = 0
+metadata/local_variables = {}
+metadata/local_var_constraints = {}
+metadata/state_colors = {}
+
+[node name="Stripe" type="ColorRect" parent="HelpPanel"]
+offset_left = 0
+offset_top = 0
+offset_right = 5
+offset_bottom = 200
+mouse_filter = 2
+color = Color(0.38824, 0.89412, 0.79608, 1)
+
+[node name="Status" type="Label" parent="HelpPanel"]
+offset_left = 24
+offset_top = 26
+offset_right = 552
+offset_bottom = 56
+theme_override_colors/font_color = Color(0.40784, 0.91765, 0.81569, 1)
+theme_override_font_sizes/font_size = 15
+text = "HELP   /   MISSION"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HelpText" type="Label" parent="HelpPanel"]
+offset_left = 24
+offset_top = 63
+offset_right = 552
+offset_bottom = 123
+theme_override_colors/font_color = Color(1.0, 1.0, 1.0, 1)
+theme_override_font_sizes/font_size = 34
+text = "Reach the beacon"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Shortcut" type="Label" parent="HelpPanel"]
+offset_left = 24
+offset_top = 129
+offset_right = 552
+offset_bottom = 169
+theme_override_colors/font_color = Color(0.76471, 0.87451, 0.92157, 1)
+theme_override_font_sizes/font_size = 19
+text = "Press H to hide this panel"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="GDLinkRuntime" type="GDLinkRuntime" parent="HelpPanel"]

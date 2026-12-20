@@ -1,0 +1,34 @@
+; GDLink development project. Open this folder in Godot 4.7 to work on GDLink.
+
+config_version=5
+
+[application]
+
+config/name="GDLink"
+config/description="Visual logic bricks for Godot (MIT). Press F5 for First Move or open a lesson in examples/ and press F6."
+config/features=PackedStringArray("4.7")
+run/main_scene="res://examples/01_FirstMove.tscn"
+
+[autoload]
+
+GDLinkGlobals="*res://addons/gdlink/editor/global_variables_manager.gd"
+
+[display]
+
+window/size/viewport_width=960
+window/size/viewport_height=600
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/gdlink/plugin.cfg")
+
+[gdlink]
+
+runtime/logic_tick_rate=120
+
+[physics]
+
+common/physics_ticks_per_second=120
+3d/physics_engine="Jolt Physics"

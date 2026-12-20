@@ -1,0 +1,141 @@
+{
+	"format_version": 1.0,
+	"gdlink_clipboard": true,
+	"integrity": {
+		"algorithm": "sha256-canonical-json",
+		"payload_hash": "39a59d46f20ab9aaeb7ce9daa8c8acfc49eb05e877dbe2dc154c39734e6eff55"
+	},
+	"payload": {
+		"bricks": [
+			{
+				"brick_color": null,
+				"brick_name": "",
+				"brick_type": "Keyboard",
+				"category": "Listener",
+				"debug_verbose": false,
+				"dimension": "2D",
+				"enabled": true,
+				"expanded": true,
+				"name": "brick_80778664",
+				"position": "(0.0, 100.0)",
+				"properties": {
+					"any_key": false,
+					"expose_alt_var": "",
+					"expose_ctrl_var": "",
+					"expose_key_var": "",
+					"expose_keyboard_data": false,
+					"expose_modifiers_var": "",
+					"expose_prefix": "keyboard",
+					"expose_prefix_var_index": 0.0,
+					"expose_prefix_var_index_var_name": "",
+					"expose_prefix_var_name": "",
+					"expose_pressed_var": "",
+					"expose_scope": "Local",
+					"expose_shift_var": "",
+					"invert": false,
+					"key": "D",
+					"pulse": false,
+					"require_alt": false,
+					"require_ctrl": false,
+					"require_shift": false,
+					"state_mask": 1.0,
+					"trigger_mode": "While Held",
+					"verbose": false
+				},
+				"size": "(520.0, 219.0)",
+				"user_hidden": false
+			},
+			{
+				"brick_color": null,
+				"brick_name": "",
+				"brick_type": "AND",
+				"category": "Gate",
+				"debug_verbose": false,
+				"dimension": "2D",
+				"enabled": true,
+				"expanded": true,
+				"name": "brick_119122312",
+				"position": "(670.0, 100.0)",
+				"properties": {
+					"gate_type": "AND",
+					"state_mask": 1.0,
+					"verbose": false
+				},
+				"size": "(520.0, 125.0)",
+				"user_hidden": false
+			},
+			{
+				"brick_color": null,
+				"brick_name": "",
+				"brick_type": "Motion2D",
+				"category": "Executor",
+				"debug_verbose": false,
+				"dimension": "2D",
+				"enabled": true,
+				"expanded": true,
+				"name": "brick_137875178",
+				"position": "(1340.0, 100.0)",
+				"properties": {
+					"character_add": false,
+					"character_jump": false,
+					"clamp_input": true,
+					"diagonal_speed_factor": 1.0,
+					"diagonal_speed_factor_var_index": 0.0,
+					"diagonal_speed_factor_var_index_var_name": "",
+					"diagonal_speed_factor_var_name": "",
+					"jump_cooldown": 0.05,
+					"jump_cooldown_var_index": 0.0,
+					"jump_cooldown_var_index_var_name": "",
+					"jump_cooldown_var_name": "",
+					"jump_force": 400.0,
+					"jump_force_var_index": 0.0,
+					"jump_force_var_index_var_name": "",
+					"jump_force_var_name": "",
+					"max_jumps": 1.0,
+					"max_jumps_var_index": 0.0,
+					"max_jumps_var_index_var_name": "",
+					"max_jumps_var_name": "",
+					"motion_type": "move",
+					"normalize_diagonal_speed": true,
+					"physics_mode": "Simple",
+					"speed": 300.0,
+					"speed_var_index": 0.0,
+					"speed_var_index_var_name": "",
+					"speed_var_name": "",
+					"state_mask": 1.0,
+					"use_local_space": false,
+					"vector": "(1.0, 0.0, 0.0)",
+					"verbose": false
+				},
+				"size": "(520.0, 349.0)",
+				"user_hidden": false
+			}
+		],
+		"connections": [
+			{
+				"from_brick": "brick_119122312",
+				"from_port": 0.0,
+				"to_brick": "brick_137875178",
+				"to_port": 0.0
+			},
+			{
+				"from_brick": "brick_80778664",
+				"from_port": 0.0,
+				"to_brick": "brick_119122312",
+				"to_port": 0.0
+			}
+		],
+		"gdlink_clipboard": true,
+		"states_data": {},
+		"variables": {},
+		"version": "1.3"
+	},
+	"preset": {
+		"created": "2026-11-07",
+		"gdlink_min_version": "",
+		"gdlink_version": "2.0.0",
+		"name": "Hold D - Move Right"
+	},
+	"type": "gdlink_preset",
+	"version": "1.3"
+}

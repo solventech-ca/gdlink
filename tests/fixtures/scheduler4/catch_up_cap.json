@@ -1,0 +1,45 @@
+{
+  "fixture_format": 1,
+  "id": "catch_up_cap",
+  "operation": "scheduler_scenario",
+  "source_revision": "c94cd48b10711970fe09797db3a61702b4dccf62",
+  "status": "native_execution_pending",
+  "description": "Ten elapsed periods run four ticks and count six dropped periods; the next period runs one tick.",
+  "initial": {
+    "fresh_scheduler": true,
+    "tick_rate": 60,
+    "graph_version": 2,
+    "runtimes": [
+      "S",
+      "R"
+    ],
+    "registration_order": [
+      "S",
+      "R"
+    ],
+    "tree_order": [
+      "S",
+      "R"
+    ]
+  },
+  "actions": [],
+  "drive": {
+    "kind": "native_physics_accumulator",
+    "scaled_deltas": [
+      0.16666666666666666,
+      0.016666666666666666
+    ]
+  },
+  "expected": {
+    "ticks_after_each_advance": [
+      4,
+      5
+    ],
+    "dropped_time_ticks_after_each_advance": [
+      6,
+      6
+    ],
+    "runtime_tick_delta_each": 0.016666666666666666,
+    "tolerance": 1e-09
+  }
+}

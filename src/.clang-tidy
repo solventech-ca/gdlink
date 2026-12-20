@@ -1,0 +1,37 @@
+# clang-tidy checks for GDLink's C++ (src/). CI runs them on Linux with clang-tidy 22.1.8 and fails on any warning.
+# Run from src/ after creating compile_commands.json (see CONTRIBUTING.md or scripts/check_cpp.sh):
+#   scons platform=linux target=template_debug compiledb=yes compile_commands.json
+#   clang-tidy -p . core/logic_brick.cpp            (or any file you changed)
+#
+# Checks turned off, and why (each was reviewed on the 2.0 code base, 2026-12-15):
+#   bugprone-easily-swappable-parameters      style advice; nearly every (Node *, Dictionary, ...) signature triggers it
+#   bugprone-narrowing-conversions            Godot mixes double (Variant) and float (real_t) by design
+#   bugprone-implicit-widening-of-multiplication-result   int sizes here are small; noisy on index maths
+#   bugprone-reserved-identifier              Godot property accessors for "_name" properties are get__name/set__name
+#   bugprone-derived-method-shadowing-base-method   godot-cpp classes declare _notification by design
+#   bugprone-branch-clone                     ordered priority chains (try A, else B, ...) that end the same way on purpose
+#   performance-enum-size                     enum sizes do not matter here
+#   clang-analyzer-optin.performance.Padding  field order follows meaning, not size
+#   clang-analyzer-security.ArrayBound        false alarms inside godot-cpp: Vector2/3 operator[] reads x, y, z as (&x)[i]
+Checks: >
+  -*,
+  clang-analyzer-*,
+  -clang-analyzer-optin.performance.Padding,
+  -clang-analyzer-security.ArrayBound,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-narrowing-conversions,
+  -bugprone-implicit-widening-of-multiplication-result,
+  -bugprone-reserved-identifier,
+  -bugprone-derived-method-shadowing-base-method,
+  -bugprone-branch-clone,
+  performance-*,
+  -performance-enum-size,
+  cert-err33-c,
+  modernize-use-override,
+  misc-redundant-expression,
+  misc-anonymous-namespace-in-header,
+  readability-misleading-indentation
+WarningsAsErrors: '*'
+HeaderFilterRegex: '.*'
+ExcludeHeaderFilterRegex: 'godot-cpp|godot_cpp'

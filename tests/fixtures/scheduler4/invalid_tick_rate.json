@@ -1,0 +1,47 @@
+{
+  "fixture_format": 1,
+  "id": "invalid_tick_rate",
+  "operation": "scheduler_scenario",
+  "source_revision": "c94cd48b10711970fe09797db3a61702b4dccf62",
+  "status": "contract_resolution_pending",
+  "description": "Reject or normalize invalid configuration without a frozen accumulator or invalid delta.",
+  "initial": {
+    "fresh_scheduler": true,
+    "tick_rate": 60,
+    "graph_version": 2,
+    "runtimes": [
+      "S",
+      "R"
+    ],
+    "registration_order": [
+      "S",
+      "R"
+    ],
+    "tree_order": [
+      "S",
+      "R"
+    ],
+    "tick_rate_candidates": [
+      0,
+      -1,
+      "text",
+      {
+        "$float": "NaN"
+      },
+      {
+        "$float": "+Infinity"
+      }
+    ]
+  },
+  "actions": [],
+  "drive": {
+    "kind": "manual_shared_ticks",
+    "count": 2,
+    "delta": 0.016666666666666666
+  },
+  "expected": {
+    "must_remain_finite_positive": true,
+    "must_report_invalid_setting": true
+  },
+  "contract_question": "Choose fail-closed or default-60 fallback; do not silently infer an approved policy. Native MAX(value,1) alone does not validate types/nonfinite values."
+}

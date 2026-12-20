@@ -1,0 +1,59 @@
+{
+  "fixture_format": 1,
+  "id": "broadcast_registration_order",
+  "operation": "scheduler_scenario",
+  "source_revision": "c94cd48b10711970fe09797db3a61702b4dccf62",
+  "status": "native_execution_pending",
+  "description": "Native Message executor broadcast collection/delivery follows promised runtime registration order.",
+  "initial": {
+    "fresh_scheduler": true,
+    "tick_rate": 60,
+    "graph_version": 2,
+    "runtimes": [
+      "S",
+      "A",
+      "B"
+    ],
+    "registration_order": [
+      "S",
+      "B",
+      "A"
+    ],
+    "tree_order": [
+      "S",
+      "A",
+      "B"
+    ]
+  },
+  "actions": [
+    {
+      "tick": 1,
+      "phase": "runtime",
+      "op": "send",
+      "actor": "S",
+      "target": "broadcast",
+      "message": "m1",
+      "subject": "ping",
+      "body": "m1"
+    }
+  ],
+  "drive": {
+    "kind": "manual_shared_ticks",
+    "count": 2,
+    "delta": 0.016666666666666666
+  },
+  "expected": {
+    "delivery_order_by_message": {
+      "m1": [
+        "S",
+        "B",
+        "A"
+      ]
+    },
+    "first_observed_tick": {
+      "S.m1": 2,
+      "A.m1": 2,
+      "B.m1": 2
+    }
+  }
+}

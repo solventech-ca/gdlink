@@ -1,0 +1,49 @@
+{
+  "fixture_format": 1,
+  "id": "external_graph2_bridge",
+  "operation": "scheduler_scenario",
+  "source_revision": "c94cd48b10711970fe09797db3a61702b4dccf62",
+  "status": "native_execution_pending",
+  "description": "Run the public/external 2.0 runtime path: scheduler behavior must not depend on the private 1.0 converter.",
+  "initial": {
+    "fresh_scheduler": true,
+    "tick_rate": 60,
+    "graph_version": 2,
+    "runtimes": [
+      "S",
+      "R"
+    ],
+    "registration_order": [
+      "S",
+      "R"
+    ],
+    "tree_order": [
+      "S",
+      "R"
+    ],
+    "variant": "external"
+  },
+  "actions": [
+    {
+      "tick": 1,
+      "phase": "runtime",
+      "op": "send",
+      "actor": "S",
+      "target": "R",
+      "message": "m1",
+      "subject": "ping",
+      "body": "m1"
+    }
+  ],
+  "drive": {
+    "kind": "manual_shared_ticks",
+    "count": 2,
+    "delta": 0.016666666666666666
+  },
+  "expected": {
+    "first_observed_tick": {
+      "R.m1": 2
+    },
+    "no_private_class_dependency": true
+  }
+}

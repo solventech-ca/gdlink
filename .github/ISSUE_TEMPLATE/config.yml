@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: User guide
+    url: https://gdlink.solventech.ca/guide/
+    about: How to use GDLink
+  - name: Questions and help
+    url: https://discord.gg/e4Dn9DcKwr
+    about: Ask on the GDLink Discord
+  - name: Security problem
+    url: https://github.com/solventech-ca/gdlink/security/advisories/new
+    about: Report security problems privately, not as an issue

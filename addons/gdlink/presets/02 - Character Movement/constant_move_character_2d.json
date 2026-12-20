@@ -1,0 +1,103 @@
+{
+	"format_version": 1.0,
+	"gdlink_clipboard": true,
+	"integrity": {
+		"algorithm": "sha256-canonical-json",
+		"payload_hash": "12c489b44a5f6586b6aec748ca91351058bd5282af54ffc5d1a642a219fbf3b8"
+	},
+	"payload": {
+		"bricks": [
+			{
+				"brick_color": null,
+				"brick_name": "Always tick",
+				"brick_type": "Always",
+				"category": "Listener",
+				"dimension": "2D",
+				"enabled": true,
+				"expanded": true,
+				"name": "listener_tick",
+				"position": "(0.0, 100.0)",
+				"properties": {
+					"frequency": 0.0,
+					"invert": false,
+					"state_mask": 1.0,
+					"use_pulse_mode": false
+				},
+				"size": "(520.0, 180.0)",
+				"user_hidden": false
+			},
+			{
+				"brick_color": null,
+				"brick_name": "Gate char move",
+				"brick_type": "AND",
+				"category": "Gate",
+				"dimension": "2D",
+				"enabled": true,
+				"expanded": true,
+				"name": "gate_char",
+				"position": "(670.0, 100.0)",
+				"properties": {
+					"gate_type": "AND",
+					"state_mask": 1.0
+				},
+				"size": "(520.0, 125.0)",
+				"user_hidden": false
+			},
+			{
+				"brick_color": null,
+				"brick_name": "Character move right",
+				"brick_type": "Motion2D",
+				"category": "Executor",
+				"dimension": "2D",
+				"enabled": true,
+				"expanded": true,
+				"name": "exec_char",
+				"position": "(1340.0, 100.0)",
+				"properties": {
+					"character_add": false,
+					"character_jump": false,
+					"clamp_input": true,
+					"diagonal_speed_factor": 1.0,
+					"jump_cooldown": 0.05,
+					"jump_force": 400.0,
+					"max_jumps": 1.0,
+					"motion_type": "move",
+					"normalize_diagonal_speed": false,
+					"physics_mode": "Character",
+					"speed": 500.0,
+					"state_mask": 1.0,
+					"use_local_space": false,
+					"vector": "(1.0, 0.0, 0.0)"
+				},
+				"size": "(520.0, 280.0)",
+				"user_hidden": false
+			}
+		],
+		"connections": [
+			{
+				"from_brick": "listener_tick",
+				"from_port": 0.0,
+				"to_brick": "gate_char",
+				"to_port": 0.0
+			},
+			{
+				"from_brick": "gate_char",
+				"from_port": 0.0,
+				"to_brick": "exec_char",
+				"to_port": 0.0
+			}
+		],
+		"gdlink_clipboard": true,
+		"states_data": {},
+		"variables": {},
+		"version": "1.3"
+	},
+	"preset": {
+		"created": "2026-11-07",
+		"gdlink_min_version": "",
+		"gdlink_version": "2.0.0",
+		"name": "Constant Move (Character 2D)"
+	},
+	"type": "gdlink_preset",
+	"version": "1.3"
+}

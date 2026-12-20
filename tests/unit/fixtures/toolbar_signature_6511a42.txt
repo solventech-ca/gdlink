@@ -1,0 +1,16 @@
+@auto:Control:0:true
+PopOutButton:Button:1:true
+@auto:VSeparator:0:true
+FPSToggleButton:Button:1:true
+VSyncToggleButton:Button:1:true
+@auto:VSeparator:0:true
+ClearButton:Button:1:true
+ControlsButton:Button:1:true
+DebugButton:Button:1:true
+PresetsButton:MenuButton:0:true
+TutorialsButton:Button:1:true
+spacer_left:Control:0:true
+SelectedNodeLabel:Label:0:true
+spacer_right:Control:0:true
+RenameRuntimeButton:Button:1:true
+VarsButton:Button:1:true

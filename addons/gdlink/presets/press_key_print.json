@@ -1,0 +1,95 @@
+{
+	"format_version": 1.0,
+	"gdlink_clipboard": true,
+	"integrity": {
+		"algorithm": "sha256-canonical-json",
+		"payload_hash": "3a91706b34507e8554ce157de3113d25bd0df6a8ef2c5050f61daad82e8fda09"
+	},
+	"payload": {
+		"bricks": [
+			{
+				"brick_name": "D pressed once",
+				"brick_type": "Keyboard",
+				"category": "Listener",
+				"dimension": "2D",
+				"enabled": true,
+				"expanded": true,
+				"name": "listener_hold_d",
+				"position": "(20.0, 940.0)",
+				"properties": {
+					"invert": false,
+					"key": "D",
+					"pulse": false,
+					"require_alt": false,
+					"require_ctrl": false,
+					"require_shift": false,
+					"state_mask": 1.0,
+					"trigger_mode": "On Press"
+				},
+				"size": "(520.0, 190.0)",
+				"user_hidden": false
+			},
+			{
+				"brick_name": "Gate hold",
+				"brick_type": "AND",
+				"category": "Gate",
+				"dimension": "2D",
+				"enabled": true,
+				"expanded": true,
+				"name": "gate_hold",
+				"position": "(620.0, 830.0)",
+				"properties": {
+					"gate_type": "AND",
+					"state_mask": 1.0
+				},
+				"size": "(320.0, 120.0)",
+				"user_hidden": false
+			},
+			{
+				"brick_name": "Print hold",
+				"brick_type": "PRINT",
+				"category": "Executor",
+				"dimension": "2D",
+				"enabled": true,
+				"expanded": true,
+				"name": "print_hold",
+				"position": "(1040.0, 800.0)",
+				"properties": {
+					"include_timestamp": false,
+					"message": "D pressed - check Godot Output",
+					"scope": "Local",
+					"state_mask": 1.0,
+					"variable_name": ""
+				},
+				"size": "(520.0, 210.0)",
+				"user_hidden": false
+			}
+		],
+		"connections": [
+			{
+				"from_brick": "listener_hold_d",
+				"from_port": 0.0,
+				"to_brick": "gate_hold",
+				"to_port": 1.0
+			},
+			{
+				"from_brick": "gate_hold",
+				"from_port": 0.0,
+				"to_brick": "print_hold",
+				"to_port": 0.0
+			}
+		],
+		"gdlink_clipboard": true,
+		"states_data": {},
+		"variables": {},
+		"version": "1.3"
+	},
+	"preset": {
+		"created": "2026-11-07",
+		"gdlink_min_version": "",
+		"gdlink_version": "2.0.0",
+		"name": "Press a Key - Print"
+	},
+	"type": "gdlink_preset",
+	"version": "1.3"
+}

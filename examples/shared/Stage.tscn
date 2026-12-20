@@ -1,0 +1,196 @@
+[gd_scene format=3]
+
+[node name="Stage" type="Node2D"]
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(480, 300)
+
+[node name="Backdrop" type="ColorRect" parent="."]
+offset_left = -2200
+offset_top = -1500
+offset_right = 3200
+offset_bottom = 2100
+mouse_filter = 2
+color = Color(0.03137, 0.07451, 0.11765, 1)
+
+[node name="Frame" type="ColorRect" parent="."]
+offset_left = 30
+offset_top = 142
+offset_right = 930
+offset_bottom = 468
+mouse_filter = 2
+color = Color(0.15294, 0.2549, 0.32157, 1)
+
+[node name="Field" type="ColorRect" parent="."]
+offset_left = 32
+offset_top = 144
+offset_right = 928
+offset_bottom = 466
+mouse_filter = 2
+color = Color(0.0549, 0.12941, 0.18824, 1)
+
+[node name="Column1" type="ColorRect" parent="."]
+offset_left = 96
+offset_top = 144
+offset_right = 97
+offset_bottom = 466
+mouse_filter = 2
+color = Color(0.08627, 0.18824, 0.25098, 1)
+
+[node name="Column2" type="ColorRect" parent="."]
+offset_left = 160
+offset_top = 144
+offset_right = 161
+offset_bottom = 466
+mouse_filter = 2
+color = Color(0.08627, 0.18824, 0.25098, 1)
+
+[node name="Column3" type="ColorRect" parent="."]
+offset_left = 224
+offset_top = 144
+offset_right = 225
+offset_bottom = 466
+mouse_filter = 2
+color = Color(0.08627, 0.18824, 0.25098, 1)
+
+[node name="Column4" type="ColorRect" parent="."]
+offset_left = 288
+offset_top = 144
+offset_right = 289
+offset_bottom = 466
+mouse_filter = 2
+color = Color(0.08627, 0.18824, 0.25098, 1)
+
+[node name="Column5" type="ColorRect" parent="."]
+offset_left = 352
+offset_top = 144
+offset_right = 353
+offset_bottom = 466
+mouse_filter = 2
+color = Color(0.08627, 0.18824, 0.25098, 1)
+
+[node name="Column6" type="ColorRect" parent="."]
+offset_left = 416
+offset_top = 144
+offset_right = 417
+offset_bottom = 466
+mouse_filter = 2
+color = Color(0.08627, 0.18824, 0.25098, 1)
+
+[node name="Column7" type="ColorRect" parent="."]
+offset_left = 480
+offset_top = 144
+offset_right = 481
+offset_bottom = 466
+mouse_filter = 2
+color = Color(0.08627, 0.18824, 0.25098, 1)
+
+[node name="Column8" type="ColorRect" parent="."]
+offset_left = 544
+offset_top = 144
+offset_right = 545
+offset_bottom = 466
+mouse_filter = 2
+color = Color(0.08627, 0.18824, 0.25098, 1)
+
+[node name="Column9" type="ColorRect" parent="."]
+offset_left = 608
+offset_top = 144
+offset_right = 609
+offset_bottom = 466
+mouse_filter = 2
+color = Color(0.08627, 0.18824, 0.25098, 1)
+
+[node name="Column10" type="ColorRect" parent="."]
+offset_left = 672
+offset_top = 144
+offset_right = 673
+offset_bottom = 466
+mouse_filter = 2
+color = Color(0.08627, 0.18824, 0.25098, 1)
+
+[node name="Column11" type="ColorRect" parent="."]
+offset_left = 736
+offset_top = 144
+offset_right = 737
+offset_bottom = 466
+mouse_filter = 2
+color = Color(0.08627, 0.18824, 0.25098, 1)
+
+[node name="Column12" type="ColorRect" parent="."]
+offset_left = 800
+offset_top = 144
+offset_right = 801
+offset_bottom = 466
+mouse_filter = 2
+color = Color(0.08627, 0.18824, 0.25098, 1)
+
+[node name="Column13" type="ColorRect" parent="."]
+offset_left = 864
+offset_top = 144
+offset_right = 865
+offset_bottom = 466
+mouse_filter = 2
+color = Color(0.08627, 0.18824, 0.25098, 1)
+
+[node name="Row1" type="ColorRect" parent="."]
+offset_left = 32
+offset_top = 208
+offset_right = 928
+offset_bottom = 209
+mouse_filter = 2
+color = Color(0.08627, 0.18824, 0.25098, 1)
+
+[node name="Row2" type="ColorRect" parent="."]
+offset_left = 32
+offset_top = 272
+offset_right = 928
+offset_bottom = 273
+mouse_filter = 2
+color = Color(0.08627, 0.18824, 0.25098, 1)
+
+[node name="Row3" type="ColorRect" parent="."]
+offset_left = 32
+offset_top = 336
+offset_right = 928
+offset_bottom = 337
+mouse_filter = 2
+color = Color(0.08627, 0.18824, 0.25098, 1)
+
+[node name="Row4" type="ColorRect" parent="."]
+offset_left = 32
+offset_top = 400
+offset_right = 928
+offset_bottom = 401
+mouse_filter = 2
+color = Color(0.08627, 0.18824, 0.25098, 1)
+
+[node name="Accent" type="ColorRect" parent="."]
+offset_left = 32
+offset_top = 142
+offset_right = 100
+offset_bottom = 145
+mouse_filter = 2
+color = Color(0.33333, 0.88235, 0.76863, 1)
+
+[node name="Brand" type="Label" parent="."]
+offset_left = 32
+offset_top = 14
+offset_right = 532
+offset_bottom = 45
+theme_override_colors/font_color = Color(0.43137, 0.90588, 0.82353, 1)
+theme_override_font_sizes/font_size = 15
+text = "GDLink    /    STARTER LESSONS"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Guide" type="Label" parent="."]
+offset_left = 612
+offset_top = 14
+offset_right = 928
+offset_bottom = 45
+theme_override_colors/font_color = Color(0.58039, 0.68235, 0.75686, 1)
+theme_override_font_sizes/font_size = 15
+text = "gdlink.solventech.ca"
+horizontal_alignment = 2
+vertical_alignment = 1

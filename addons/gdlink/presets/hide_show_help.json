@@ -1,0 +1,148 @@
+{
+	"format_version": 1.0,
+	"gdlink_clipboard": true,
+	"integrity": {
+		"algorithm": "sha256-canonical-json",
+		"payload_hash": "6fd38db9bd35c6a8bd898b9a7cddcca6d941c54fef3fbe5236629a9fc0b375e2"
+	},
+	"payload": {
+		"bricks": [
+			{
+				"brick_name": "Hide help",
+				"brick_type": "Keyboard",
+				"category": "Listener",
+				"dimension": "2D",
+				"enabled": true,
+				"expanded": true,
+				"name": "brick_200001",
+				"position": "(0.0, 100.0)",
+				"properties": {
+					"invert": false,
+					"key": "H",
+					"pulse": false,
+					"state_mask": 1.0,
+					"trigger_mode": "On Press"
+				},
+				"size": "(520.0, 200.0)"
+			},
+			{
+				"brick_name": "Pass input",
+				"brick_type": "AND",
+				"category": "Gate",
+				"dimension": "2D",
+				"enabled": true,
+				"expanded": true,
+				"name": "brick_200002",
+				"position": "(670.0, 100.0)",
+				"properties": {
+					"gate_type": "AND",
+					"state_mask": 1.0
+				},
+				"size": "(520.0, 200.0)"
+			},
+			{
+				"brick_name": "Hide panel",
+				"brick_type": "Visibility",
+				"category": "Executor",
+				"dimension": "2D",
+				"enabled": true,
+				"expanded": true,
+				"name": "brick_200003",
+				"position": "(1340.0, 100.0)",
+				"properties": {
+					"recursive": false,
+					"state_mask": 1.0,
+					"visible": false
+				},
+				"size": "(520.0, 200.0)"
+			},
+			{
+				"brick_name": "Show help",
+				"brick_type": "Keyboard",
+				"category": "Listener",
+				"dimension": "2D",
+				"enabled": true,
+				"expanded": true,
+				"name": "brick_200004",
+				"position": "(0.0, 400.0)",
+				"properties": {
+					"invert": false,
+					"key": "S",
+					"pulse": false,
+					"state_mask": 1.0,
+					"trigger_mode": "On Press"
+				},
+				"size": "(520.0, 200.0)"
+			},
+			{
+				"brick_name": "Pass input",
+				"brick_type": "AND",
+				"category": "Gate",
+				"dimension": "2D",
+				"enabled": true,
+				"expanded": true,
+				"name": "brick_200005",
+				"position": "(670.0, 400.0)",
+				"properties": {
+					"gate_type": "AND",
+					"state_mask": 1.0
+				},
+				"size": "(520.0, 200.0)"
+			},
+			{
+				"brick_name": "Show panel",
+				"brick_type": "Visibility",
+				"category": "Executor",
+				"dimension": "2D",
+				"enabled": true,
+				"expanded": true,
+				"name": "brick_200006",
+				"position": "(1340.0, 400.0)",
+				"properties": {
+					"recursive": false,
+					"state_mask": 1.0,
+					"visible": true
+				},
+				"size": "(520.0, 200.0)"
+			}
+		],
+		"connections": [
+			{
+				"from_brick": "brick_200001",
+				"from_port": 0.0,
+				"to_brick": "brick_200002",
+				"to_port": 0.0
+			},
+			{
+				"from_brick": "brick_200002",
+				"from_port": 0.0,
+				"to_brick": "brick_200003",
+				"to_port": 0.0
+			},
+			{
+				"from_brick": "brick_200004",
+				"from_port": 0.0,
+				"to_brick": "brick_200005",
+				"to_port": 0.0
+			},
+			{
+				"from_brick": "brick_200005",
+				"from_port": 0.0,
+				"to_brick": "brick_200006",
+				"to_port": 0.0
+			}
+		],
+		"gdlink_clipboard": true,
+		"states_data": {},
+		"variables": {},
+		"version": "1.3"
+	},
+	"preset": {
+		"created": "2026-11-07",
+		"gdlink_min_version": "",
+		"gdlink_version": "2.0.0",
+		"name": "H-S - Hide and Show Help"
+	},
+	"type": "gdlink_preset",
+	"version": "1.3"
+}

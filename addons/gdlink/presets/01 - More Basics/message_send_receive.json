@@ -1,0 +1,157 @@
+{
+	"format_version": 1.0,
+	"gdlink_clipboard": true,
+	"integrity": {
+		"algorithm": "sha256-canonical-json",
+		"payload_hash": "301403f70813e701cb46c1becff822e22b09f280289b6d13a8518f2be92520fb"
+	},
+	"payload": {
+		"bricks": [
+			{
+				"brick_name": "Tick slow",
+				"brick_type": "Delay",
+				"category": "Listener",
+				"dimension": "2D",
+				"enabled": true,
+				"expanded": true,
+				"name": "listener_delay_slow",
+				"position": "(20.0, 490.0)",
+				"properties": {
+					"delay": 90.0,
+					"duration": 1.0,
+					"invert": false,
+					"repeat": false,
+					"state_mask": 1.0
+				},
+				"size": "(520.0, 140.0)",
+				"user_hidden": false
+			},
+			{
+				"brick_name": "Gate tx body",
+				"brick_type": "AND",
+				"category": "Gate",
+				"dimension": "2D",
+				"enabled": true,
+				"expanded": true,
+				"name": "gate_tx_body",
+				"position": "(600.0, 490.0)",
+				"properties": {
+					"gate_type": "AND",
+					"state_mask": 1.0
+				},
+				"size": "(320.0, 120.0)",
+				"user_hidden": false
+			},
+			{
+				"brick_name": "Send body message",
+				"brick_type": "Message",
+				"category": "Executor",
+				"dimension": "2D",
+				"enabled": true,
+				"expanded": true,
+				"name": "message_tx_body",
+				"position": "(1020.0, 490.0)",
+				"properties": {
+					"body": "ValueFromSender",
+					"body_type": "Text",
+					"scope": "Local",
+					"state_mask": 1.0,
+					"subject": "body_demo",
+					"target": ""
+				},
+				"size": "(520.0, 210.0)",
+				"user_hidden": false
+			},
+			{
+				"brick_name": "Receive with store_body",
+				"brick_type": "Message",
+				"category": "Listener",
+				"dimension": "2D",
+				"enabled": true,
+				"expanded": true,
+				"name": "listener_message_body",
+				"position": "(20.0, 700.0)",
+				"properties": {
+					"store_body": true,
+					"store_sender": false,
+					"subject": "body_demo"
+				},
+				"size": "(520.0, 160.0)",
+				"user_hidden": false
+			},
+			{
+				"brick_name": "Gate rx body",
+				"brick_type": "AND",
+				"category": "Gate",
+				"dimension": "2D",
+				"enabled": true,
+				"expanded": true,
+				"name": "gate_rx_body",
+				"position": "(600.0, 730.0)",
+				"properties": {
+					"gate_type": "AND",
+					"state_mask": 1.0
+				},
+				"size": "(320.0, 120.0)",
+				"user_hidden": false
+			},
+			{
+				"brick_name": "Log body received",
+				"brick_type": "PRINT",
+				"category": "Executor",
+				"dimension": "2D",
+				"enabled": true,
+				"expanded": true,
+				"name": "print_rx_body",
+				"position": "(1020.0, 730.0)",
+				"properties": {
+					"include_timestamp": false,
+					"message": "Message received with store_body=true (body_demo subject)",
+					"scope": "Local",
+					"state_mask": 1.0,
+					"variable_name": ""
+				},
+				"size": "(520.0, 216.0)",
+				"user_hidden": false
+			}
+		],
+		"connections": [
+			{
+				"from_brick": "listener_delay_slow",
+				"from_port": 0.0,
+				"to_brick": "gate_tx_body",
+				"to_port": 0.0
+			},
+			{
+				"from_brick": "gate_tx_body",
+				"from_port": 0.0,
+				"to_brick": "message_tx_body",
+				"to_port": 0.0
+			},
+			{
+				"from_brick": "listener_message_body",
+				"from_port": 0.0,
+				"to_brick": "gate_rx_body",
+				"to_port": 0.0
+			},
+			{
+				"from_brick": "gate_rx_body",
+				"from_port": 0.0,
+				"to_brick": "print_rx_body",
+				"to_port": 0.0
+			}
+		],
+		"gdlink_clipboard": true,
+		"states_data": {},
+		"variables": {},
+		"version": "1.3"
+	},
+	"preset": {
+		"created": "2026-11-07",
+		"gdlink_min_version": "",
+		"gdlink_version": "2.0.0",
+		"name": "Send and Receive a Message"
+	},
+	"type": "gdlink_preset",
+	"version": "1.3"
+}

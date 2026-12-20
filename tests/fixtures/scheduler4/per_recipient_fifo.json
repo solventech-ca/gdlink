@@ -1,0 +1,89 @@
+{
+  "fixture_format": 1,
+  "id": "per_recipient_fifo",
+  "operation": "scheduler_scenario",
+  "source_revision": "c94cd48b10711970fe09797db3a61702b4dccf62",
+  "status": "native_execution_pending",
+  "description": "Two senders follow scheduler registration order; each sender retains its own send-call order.",
+  "initial": {
+    "fresh_scheduler": true,
+    "tick_rate": 60,
+    "graph_version": 2,
+    "runtimes": [
+      "A",
+      "B",
+      "R"
+    ],
+    "registration_order": [
+      "B",
+      "A",
+      "R"
+    ],
+    "tree_order": [
+      "A",
+      "B",
+      "R"
+    ]
+  },
+  "actions": [
+    {
+      "tick": 1,
+      "phase": "runtime",
+      "op": "send",
+      "actor": "A",
+      "target": "R",
+      "message": "a1",
+      "subject": "ping",
+      "body": "a1"
+    },
+    {
+      "tick": 1,
+      "phase": "runtime",
+      "op": "send",
+      "actor": "A",
+      "target": "R",
+      "message": "a2",
+      "subject": "ping",
+      "body": "a2"
+    },
+    {
+      "tick": 1,
+      "phase": "runtime",
+      "op": "send",
+      "actor": "B",
+      "target": "R",
+      "message": "b1",
+      "subject": "ping",
+      "body": "b1"
+    },
+    {
+      "tick": 1,
+      "phase": "runtime",
+      "op": "send",
+      "actor": "B",
+      "target": "R",
+      "message": "b2",
+      "subject": "ping",
+      "body": "b2"
+    }
+  ],
+  "drive": {
+    "kind": "manual_shared_ticks",
+    "count": 2,
+    "delta": 0.016666666666666666
+  },
+  "expected": {
+    "recipient_message_order": {
+      "R": [
+        "b1",
+        "b2",
+        "a1",
+        "a2"
+      ]
+    },
+    "first_observed_tick": {
+      "R.b1": 2,
+      "R.a1": 2
+    }
+  }
+}

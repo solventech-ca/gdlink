@@ -1,0 +1,274 @@
+#!/usr/bin/env python3
+"""
+GDLink C++ Build Configuration (GDExtension)
+
+Build targets:
+  scons platform=windows target=template_debug    - Debug build
+  scons platform=windows target=template_release  - Release build
+
+Requirements:
+  - godot-cpp: set GODOT_CPP_PATH or pass godot_cpp=<path>; default ../../godot-cpp (relative to this file)
+  - SCons installed: pip install scons
+
+Note: godot-cpp is built automatically via SConscript import.
+"""
+
+import os
+import sys
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# godot-cpp Integration (standard pattern from godot-cpp/test/SConstruct)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+# godot-cpp location: GODOT_CPP_PATH (environment) or godot_cpp=<path> (scons argument), else the historical sibling
+# checkout ../../godot-cpp. Release builds pin it to tag 10.0.0-stable (507ed9d840c01a3c5b2a39af8bb4000bfac30bf5).
+godot_cpp_path = os.path.abspath(
+    ARGUMENTS.get("godot_cpp") or os.environ.get("GODOT_CPP_PATH") or os.path.join("..", "..", "godot-cpp")
+)
+
+if not os.path.exists(godot_cpp_path):
+    print("=" * 70)
+    print("ERROR: godot-cpp not found at:", godot_cpp_path)
+    print("")
+    print("Clone godot-cpp 10.0.0-stable and point GODOT_CPP_PATH at it:")
+    print("  git clone --branch 10.0.0-stable https://github.com/godotengine/godot-cpp.git")
+    print("=" * 70)
+    Exit(1)
+
+# godot-cpp master no longer bundles a single extension_api.json. It ships one per engine
+# API generation and *requires* an explicit api_version, erroring out if none is given.
+# Pin it here rather than relying on every caller remembering the flag — an accidental
+# default would silently build GDLink against the wrong engine API.
+ARGUMENTS.setdefault("api_version", "4.7")
+
+# Import godot-cpp's fully configured environment
+env = SConscript(os.path.join(godot_cpp_path, "SConstruct"))
+
+# godot-cpp wires SCons' TEMPFILE response-file trick only for the web platform. Archiving
+# libgodot-cpp passes every generated object on one command line, so on a deeply nested
+# checkout that line exceeds ARG_MAX and the build dies with "Argument list too long" only
+# at the final link. GNU ar accepts @response-file, so route AR through TEMPFILE too.
+if env.get("platform") in ("linux", "macos"):
+    env["ARCOM_ORIG"] = env["ARCOM"]
+    env["ARCOM"] = "${TEMPFILE(ARCOM_ORIG)}"
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# GDLink Source Configuration
+# ═══════════════════════════════════════════════════════════════════════════════
+
+LIBRARY_NAME = "gdlink"
+
+# Include paths for our source directories
+env.Append(CPPPATH=[
+    ".",
+    "core",
+    "listeners",
+    "gates",
+    "executors",
+])
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# Build identity for brick_schema.json: core/build_identity.gen.h
+# An exported (public) tree carries build_identity.json from scripts/export_public.py; an internal checkout uses git
+# and gdlink.features.json. Anything that cannot be verified says so (source_verified = 0).
+# ═══════════════════════════════════════════════════════════════════════════════
+
+def _write_build_identity():
+    import hashlib, json, subprocess
+    repo = os.path.abspath("..")
+    ident = {"source_revision": "unknown", "verified": False, "variant": "external", "manifest_sha256": "unknown",
+             "internal_ids": []}
+    exported = os.path.join(repo, "build_identity.json")
+    manifest = os.path.join(repo, "gdlink.features.json")
+    if os.path.exists(exported):
+        with open(exported, encoding="utf-8") as f:
+            data = json.load(f)
+        ident.update({k: data[k] for k in ("source_revision", "variant", "manifest_sha256") if k in data})
+        ident["verified"] = bool(data.get("verified", False))
+    elif os.path.exists(manifest):
+        with open(manifest, "rb") as f:
+            raw = f.read()
+        ident["variant"] = "internal"
+        ident["manifest_sha256"] = hashlib.sha256(raw).hexdigest()
+        ident["internal_ids"] = sorted(feat["id"] for feat in json.loads(raw.decode("utf-8"))["features"])
+        try:
+            rev = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo, text=True).strip()
+            dirty = subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=no"], cwd=repo, text=True).strip()
+            ident["source_revision"] = rev + ("-dirty" if dirty else "")
+            ident["verified"] = not dirty
+        except Exception:
+            pass
+    version = "unknown"
+    for cfg in (os.path.join(repo, "test_project", "addons", "gdlink", "plugin.cfg"), os.path.join(repo, "addons", "gdlink", "plugin.cfg")):
+        if os.path.exists(cfg):
+            with open(cfg, encoding="utf-8") as f:
+                for line in f:
+                    if line.startswith("version="):
+                        version = line.split("=", 1)[1].strip().strip('"')
+            break
+    def q(v):
+        return '"' + str(v).replace("\\", "\\\\").replace('"', '\\"') + '"'
+    text = "\n".join([
+        "// Generated by SConstruct; do not edit or commit.",
+        "#pragma once",
+        "#define GDLINK_ADDON_VERSION " + q(version),
+        "#define GDLINK_SOURCE_REVISION " + q(ident["source_revision"]),
+        "#define GDLINK_SOURCE_VERIFIED " + ("1" if ident["verified"] else "0"),
+        "#define GDLINK_VARIANT " + q(ident["variant"]),
+        "#define GDLINK_MANIFEST_SHA256 " + q(ident["manifest_sha256"]),
+        "#define GDLINK_INTERNAL_IDS " + q(",".join(ident["internal_ids"])),
+        "",
+    ])
+    out = os.path.join("core", "build_identity.gen.h")
+    old = open(out, encoding="utf-8").read() if os.path.exists(out) else None
+    if old != text:
+        with open(out, "w", encoding="utf-8", newline="\n") as f:
+            f.write(text)
+
+_write_build_identity()
+
+# Core sources (always included)
+sources = [
+    "register_types.cpp",
+    "core/logic_brick.cpp",
+    "core/logic_brick_manager.cpp",
+    "core/editor_metadata.cpp",
+    "core/editor_graph.cpp",
+    "core/persistence_validator.cpp",
+    "core/path_policy.cpp",
+    "core/node_lookup.cpp",
+    "core/value_parse.cpp",
+    "core/brick_registry.cpp",
+    "core/brick_schema_dump.cpp",
+    "core/graph.cpp",
+    "core/scheduler.cpp",
+    "core/runtime_tick.cpp",
+    "core/runtime_input.cpp",
+    "core/input_latch.cpp",
+    "core/runtime_look.cpp",
+    "core/runtime_debug.cpp",
+    "core/runtime_node.cpp",
+]
+
+# Listener sources
+listener_sources = [
+    "listeners/always_listener.cpp",
+    "listeners/keyboard_listener.cpp",
+    "listeners/input_action_listener.cpp",
+    "listeners/collision_listener.cpp",
+    "listeners/delay_listener.cpp",
+    "listeners/message_listener.cpp",
+    "listeners/mouse_listener.cpp",
+    "listeners/cursor_listener.cpp",
+    "listeners/audio_value_listener.cpp",
+    "listeners/random_listener.cpp",
+    "listeners/ray_listener.cpp",
+    "listeners/gamepad_listener.cpp",
+    "listeners/near_listener.cpp",
+    "listeners/property_listener.cpp",
+    "listeners/transform_listener.cpp",
+    "listeners/signal_listener.cpp",
+    "listeners/touch_listener.cpp",
+    "listeners/radar_listener.cpp",
+    "listeners/movement_listener.cpp",
+    "listeners/gravity_listener.cpp",
+    "listeners/ui_hover_listener.cpp",
+    "listeners/ui_click_listener.cpp",
+    "listeners/inventory_listener.cpp",
+]
+
+# Gate sources
+gate_sources = [
+    "gates/and_gate.cpp",
+    "gates/or_gate.cpp",
+    "gates/xor_gate.cpp",
+    "gates/nand_gate.cpp",
+    "gates/nor_gate.cpp",
+    "gates/state_gate.cpp",
+    "gates/gdscript_gate.cpp",
+]
+
+# Executor sources
+executor_sources = [
+    "executors/print_executor.cpp",
+    "executors/scene_executor.cpp",
+    "executors/state_executor.cpp",
+    "executors/visibility_executor.cpp",
+    "executors/motion2d_executor.cpp",
+    "executors/motion3d_executor.cpp",
+    "executors/gravity_executor.cpp",
+    "executors/mouse_executor.cpp",
+    "executors/cursor_executor.cpp",
+    "executors/camera_executor.cpp",
+    "executors/transform3d_executor.cpp",
+    "executors/math_executor.cpp",
+    "executors/material_executor.cpp",
+    "executors/light_executor.cpp",
+    "executors/sound_executor.cpp",
+    "executors/animation_executor.cpp",
+    "executors/property_executor.cpp",
+    "executors/edit_object_executor.cpp",
+    "executors/label_executor.cpp",
+    "executors/random_executor.cpp",
+    "executors/sprite_executor.cpp",
+    "executors/game_executor.cpp",
+    "executors/inventory_executor.cpp",
+    "executors/message_executor.cpp",
+    "executors/parent_executor.cpp",
+    "executors/particle_executor.cpp",
+    "executors/servo_executor.cpp",
+    "executors/procedural_motion_executor.cpp",
+    "executors/procedural_motion_gait.cpp",
+    "executors/procedural_motion_body.cpp",
+    "executors/procedural_motion_actions.cpp",
+    "executors/procedural_motion_web.cpp",
+    "executors/spring_bones_executor.cpp",
+    "executors/spring_pivot_executor.cpp",
+    "executors/dynabones_executor.cpp",
+    "executors/track_to_executor.cpp",
+    "executors/shader_executor.cpp",
+    "executors/vibration_executor.cpp",
+    "executors/group_executor.cpp",
+    "executors/path_executor.cpp",
+    "executors/ui_set_property_executor.cpp",
+    "executors/ui_visibility_executor.cpp",
+    "executors/window_executor.cpp",
+    "executors/timer_executor.cpp",
+    "executors/signal_executor.cpp",
+    "executors/transform2d_executor.cpp",
+    "executors/vehicle_executor.cpp",
+    "executors/springarm3d_executor.cpp",
+]
+
+# Combine all sources. Every listed file is required: a missing file is a build error, so a source list can never
+# silently drift from the tree (internal and public builds alike).
+missing = []
+for src_list in [listener_sources, gate_sources, executor_sources]:
+    for src in src_list:
+        if os.path.exists(src):
+            sources.append(src)
+        else:
+            missing.append(src)
+if missing:
+    print("ERROR: source files listed in SConstruct are missing:")
+    for src in missing:
+        print("   ", src)
+    Exit(1)
+
+print(f"  Compiling {len(sources)} source files for GDLink")
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# Output
+# ═══════════════════════════════════════════════════════════════════════════════
+
+# Output to bin/ at repo root (matches .gdextension paths)
+out_dir = os.path.join("..", "bin", env["platform"], env["target"])
+if not os.path.exists(out_dir):
+    os.makedirs(out_dir)
+
+library = env.SharedLibrary(
+    target=os.path.join(out_dir, LIBRARY_NAME),
+    source=sources,
+)
+
+Default(library)

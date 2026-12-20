@@ -1,0 +1,54 @@
+{
+  "fixture_format": 1,
+  "id": "global_timer_once_2",
+  "operation": "scheduler_scenario",
+  "source_revision": "c94cd48b10711970fe09797db3a61702b4dccf62",
+  "status": "native_execution_pending",
+  "description": "Real global Timer advances one period per shared tick, independent of runtime count.",
+  "initial": {
+    "fresh_scheduler": true,
+    "tick_rate": 60,
+    "graph_version": 2,
+    "runtimes": [
+      "R0",
+      "R1"
+    ],
+    "registration_order": [
+      "R0",
+      "R1"
+    ],
+    "tree_order": [
+      "R1",
+      "R0"
+    ],
+    "global_timer": {
+      "elapsed_seconds": 0,
+      "running": true,
+      "paused": false,
+      "mode": "Count Up"
+    },
+    "local_timers": {
+      "R0": {
+        "elapsed_seconds": 0,
+        "running": true,
+        "paused": false
+      },
+      "R1": {
+        "elapsed_seconds": 0,
+        "running": true,
+        "paused": false
+      }
+    }
+  },
+  "actions": [],
+  "drive": {
+    "kind": "manual_shared_ticks",
+    "count": 3,
+    "delta": 0.016666666666666666
+  },
+  "expected": {
+    "global_elapsed_seconds": 0.05,
+    "tolerance": 1e-09,
+    "local_elapsed_seconds_each": 0.05
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "fixture_format": 1,
+  "id": "engine_time_scale_zero",
+  "operation": "scheduler_scenario",
+  "source_revision": "c94cd48b10711970fe09797db3a61702b4dccf62",
+  "status": "native_execution_pending",
+  "description": "The actual engine must not advance shared logic with time_scale zero. Manual tick_now is not proof.",
+  "initial": {
+    "fresh_scheduler": true,
+    "tick_rate": 60,
+    "graph_version": 2,
+    "runtimes": [
+      "S",
+      "R"
+    ],
+    "registration_order": [
+      "S",
+      "R"
+    ],
+    "tree_order": [
+      "S",
+      "R"
+    ],
+    "engine_time_scale": 0
+  },
+  "actions": [],
+  "drive": {
+    "kind": "actual_engine_physics_frames",
+    "count": 3
+  },
+  "expected": {
+    "ticks_delta": 0,
+    "global_elapsed_delta": 0,
+    "runtime_tick_count_each": 0
+  }
+}

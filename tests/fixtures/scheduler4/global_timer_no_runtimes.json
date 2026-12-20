@@ -1,0 +1,32 @@
+{
+  "fixture_format": 1,
+  "id": "global_timer_no_runtimes",
+  "operation": "scheduler_scenario",
+  "source_revision": "c94cd48b10711970fe09797db3a61702b4dccf62",
+  "status": "contract_resolution_pending",
+  "description": "Define ownership of time after the last runtime stops.",
+  "initial": {
+    "fresh_scheduler": true,
+    "tick_rate": 60,
+    "graph_version": 2,
+    "runtimes": [],
+    "registration_order": [],
+    "tree_order": [],
+    "scheduler_previously_created": true,
+    "global_timer": {
+      "elapsed_seconds": 0,
+      "running": true,
+      "paused": false
+    }
+  },
+  "actions": [],
+  "drive": {
+    "kind": "manual_shared_ticks",
+    "count": 2,
+    "delta": 0.016666666666666666
+  },
+  "expected": {
+    "must_define_global_clock_owner_and_no_double_advance": true
+  },
+  "contract_question": "Should the existing scheduler keep advancing globals, relinquish to the frame manager, or suspend? Define the transition and elapsed-time continuity."
+}

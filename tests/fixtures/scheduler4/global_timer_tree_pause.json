@@ -1,0 +1,45 @@
+{
+  "fixture_format": 1,
+  "id": "global_timer_tree_pause",
+  "operation": "scheduler_scenario",
+  "source_revision": "c94cd48b10711970fe09797db3a61702b4dccf62",
+  "status": "contract_resolution_pending",
+  "description": "Pin global-clock pause semantics, including ALWAYS menus.",
+  "initial": {
+    "fresh_scheduler": true,
+    "tick_rate": 60,
+    "graph_version": 2,
+    "runtimes": [
+      "S",
+      "R"
+    ],
+    "registration_order": [
+      "S",
+      "R"
+    ],
+    "tree_order": [
+      "S",
+      "R"
+    ],
+    "process_modes": {
+      "S": "ALWAYS",
+      "R": "PAUSABLE"
+    },
+    "tree_paused": true,
+    "global_timer": {
+      "elapsed_seconds": 0,
+      "running": true,
+      "paused": false
+    }
+  },
+  "actions": [],
+  "drive": {
+    "kind": "manual_shared_ticks",
+    "count": 2,
+    "delta": 0.016666666666666666
+  },
+  "expected": {
+    "proposed_global_elapsed_delta": 0
+  },
+  "contract_question": "Does gameplay-global time freeze with tree pause, or follow the ALWAYS scheduler? Old frame processing obeyed the manager can_process gate. Choose explicitly; this proposed zero expectation is NOT approved."
+}
