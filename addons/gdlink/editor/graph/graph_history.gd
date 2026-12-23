@@ -314,6 +314,9 @@ func _apply_graph_state(state: Dictionary) -> void:
 	if state.has("_connections"):
 		_apply_connections(state["_connections"])
 	_e._layout_now()
+	_e.state_lanes._update_state_panel_dots()
+	if not data_keys.is_empty():
+		_e.loader._ensure_runtime_attached()
 	# A rebuilt variable picker (OptionButton) refreshes its size in a deferred call of the engine's; one more layout
 	# pass, queued after it, places the bricks on the final heights.
 	_e._relayout_after_deferred_sizes.call_deferred()
