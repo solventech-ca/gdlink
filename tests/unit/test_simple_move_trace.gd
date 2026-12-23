@@ -2,7 +2,8 @@ extends GutTest
 
 # Simple Move (Motion2D / Motion3D, physics_mode Simple): the native post-tick apply (resolve_simple_moves) must give
 # the recorded result every tick - global and local space, the diagonal factor, rotated hosts, and an
-# AnimatableBody's constant_linear_velocity (host and AnimatableBody children).
+# AnimatableBody's constant_linear_velocity (host and AnimatableBody children), which must stay zero: Godot works out
+# the body's velocity from its movement, and a constant velocity on top threw riders off (fixed in 2.0.1).
 # Expected traces: tests/fixtures/recorded/simple_move/ (see helpers/recorded_trace.gd).
 
 const RuntimeCompat = preload("res://tests/unit/helpers/runtime_compat.gd")
@@ -73,13 +74,7 @@ func _assert_trace(label: String, dim: String, kind: String, script: Array) -> v
 			gut.p("%s tick %d expected=%s native=%s" % [label, i, str(expected[i]), str(native[i])])
 			break
 	assert_eq(first_bad, -1, label + ": native Simple Move apply matches the recorded trace every tick")
-	# A plain node moves at once; an AnimatableBody (sync_to_physics) only after a physics step, which these ticks do
-	# not wait for, so for it the proof is its constant_linear_velocity.
-	var moved: bool = expected[-1][0].distance_to(expected[0][0]) > 0.01
-	for snap in expected:
-		if snap.size() > 1 and snap[1].length() > 0.01:
-			moved = true
-	assert_true(moved, label + ": the scenario actually moves the host")
+	assert_gt(expected[-1][0].distance_to(expected[0][0]), 0.01, label + ": the scenario actually moves the host")
 
 func _cases(dim: String) -> Array:
 	var diag := Vector3(1, 1, 0) if dim == "2D" else Vector3(1, 0, 1)

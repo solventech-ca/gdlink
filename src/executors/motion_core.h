@@ -7,14 +7,20 @@
 #define GDLINK_MOTION_CORE_H
 
 #include "motion_config.h"
+#include "platform_ride.h"
 
 #include <godot_cpp/classes/animatable_body2d.hpp>
 #include <godot_cpp/classes/animatable_body3d.hpp>
+#include <godot_cpp/classes/canvas_item.hpp>
 #include <godot_cpp/classes/node2d.hpp>
 #include <godot_cpp/classes/node3d.hpp>
+#include <godot_cpp/classes/engine.hpp>
 #include <godot_cpp/core/math.hpp>
 #include <godot_cpp/variant/array.hpp>
 #include <godot_cpp/variant/dictionary.hpp>
+
+#include <type_traits>
+#include <unordered_map>
 
 namespace godot {
 namespace gdlink {
@@ -57,19 +63,48 @@ struct Motion3DTraits {
     }
 };
 
-// Moves p_node by p_move this tick. An AnimatableBody (and its AnimatableBody children) also reports the move as its
-// constant linear velocity, so a body standing on it rides along.
-template <typename T>
-inline void move_simple_target(typename T::Body *p_node, const typename T::Vec &p_move, double p_delta) {
-    p_node->set_global_position(p_node->get_global_position() + p_move);
-    if (typename T::AnimatableBody *body = Object::cast_to<typename T::AnimatableBody>(p_node)) {
-        body->set_constant_linear_velocity(p_move / p_delta);
-        for (int c = 0; c < body->get_child_count(); c++) {
-            if (typename T::AnimatableBody *child = Object::cast_to<typename T::AnimatableBody>(body->get_child(c))) {
-                child->set_constant_linear_velocity(p_move / p_delta);
-            }
+// A body that a brick moves is a platform others can ride. Godot works out an AnimatableBody's velocity from its
+// movement; its Sync to Physics must be off for that, or a move set through a parent, or a second move in one physics
+// step, is lost. Its constant linear velocity stays untouched: on top of the tracked velocity it counts double. Sync to
+// Physics stays off for as long as the body lives.
+template <typename AnimatableBody> inline void stop_sync_to_physics(Node *p_node) {
+    if (AnimatableBody *body = Object::cast_to<AnimatableBody>(p_node)) {
+        if (body->is_sync_to_physics_enabled()) {
+            body->set_sync_to_physics(false);
+            // Godot reports a 2D node's next move only once its last one was read; with Sync to Physics nothing read
+            // it.
+            body->get_global_transform();
         }
     }
+    for (int i = 0; i < p_node->get_child_count(); i++) {
+        // Movement reaches a child of the same dimension only, and not one with Top Level.
+        using Mover = std::conditional_t<std::is_base_of_v<Node3D, AnimatableBody>, Node3D, CanvasItem>;
+        Mover *child = Object::cast_to<Mover>(p_node->get_child(i));
+        if (child && !child->is_set_as_top_level()) stop_sync_to_physics<AnimatableBody>(child);
+    }
+}
+
+// The same for the node a brick is about to move and everything that moves along with it. Looked through on the first
+// move and then once a second, for bodies added later: the node may be a whole level.
+template <typename AnimatableBody> inline void prepare_moving_bodies(Node *p_node) {
+    static std::unordered_map<uint64_t, int64_t> looked;  // node -> physics frame
+    const Engine *engine = Engine::get_singleton();
+    const int64_t frame = (int64_t)engine->get_physics_frames();
+    const auto known = looked.find(p_node->get_instance_id());
+    if (known != looked.end() && frame - known->second < engine->get_physics_ticks_per_second()) return;
+    if (looked.size() >= 256 && known == looked.end()) {
+        for (auto it = looked.begin(); it != looked.end();) {
+            it = ObjectDB::get_instance(it->first) ? std::next(it) : looked.erase(it);
+        }
+    }
+    looked[p_node->get_instance_id()] = frame;
+    stop_sync_to_physics<AnimatableBody>(p_node);
+}
+
+// Moves p_node by p_move this tick.
+template <typename T> inline void move_simple_target(typename T::Body *p_node, const typename T::Vec &p_move) {
+    prepare_moving_bodies<typename T::AnimatableBody>(p_node);
+    p_node->set_global_position(p_node->get_global_position() + p_move);
 }
 
 // Simple Move. Normalize Diagonals off: the target moves at once. On: the move is added to the runtime's accumulator
@@ -87,7 +122,7 @@ inline void simple_move(Node *p_runtime, Node *p_target, const MotionConfig &p_c
         if (!node) return;
         Vec move = clamped.normalized() * p_c.speed * p_delta;
         if (p_c.use_local) move = T::local_move(node, move);
-        move_simple_target<T>(node, move, p_delta);
+        move_simple_target<T>(node, move);
         return;
     }
 
@@ -146,7 +181,7 @@ template <typename T> inline void resolve_simple_moves(Node *p_runtime, double p
                     applied_speed *= (double)entry.get(local ? "diag_factor_local" : "diag_factor_global", 1.0);
                 Vec move = vec.normalized() * applied_speed * p_delta;
                 if (local) move = T::local_move(target, move);
-                move_simple_target<T>(target, move, p_delta);
+                move_simple_target<T>(target, move);
             }
         }
     }
@@ -198,6 +233,53 @@ inline bool consume_jump(Object *p_state, int64_t p_capacity, int p_max_jumps, d
     p_state->set("jump_triggered", true);
     p_state->set("jump_cooldown", p_cooldown);
     return true;
+}
+
+// Physics steps one logic tick covers: the tick's length divided by the physics step Godot actually takes (the
+// step move_and_slide() and force integration use). 1 when GDLink's logic rate equals the physics rate; 2 when logic
+// runs at half the physics rate (one tick every other physics step); 0.5 when it runs at twice the rate (two ticks per
+// step). Godot's move_and_slide() and apply_*_force() only cover one physics step, so motion applied once per logic
+// tick is scaled by this to cover the time that really passed.
+inline double physics_steps_in_tick(const Node *p_body, double p_tick_delta) {
+    double step = p_body ? p_body->get_physics_process_delta_time() : 0.0;
+    if (!(step > 0.0)) step = 1.0 / MAX((double)Engine::get_singleton()->get_physics_ticks_per_second(), 1.0);
+    const double steps = p_tick_delta / step;
+    return (Math::is_finite(steps) && steps > 0.0) ? steps : 1.0;
+}
+
+// move_and_slide() for one logic tick. Godot's call covers one physics step in three ways, and each is brought to the
+// steps this tick covers:
+// - the body's own velocity is scaled for the move and scaled back afterwards, so the body keeps reporting its real
+//   velocity, including what collisions did to it;
+// - a moving platform carries the body with its velocity of the moment for one step; the difference to how far the
+//   platform really moved since the last tick is moved here (backwards when Godot's share is too much);
+// - leaving a platform adds the platform's velocity once. Godot would add it to the scaled velocity, so it is added
+//   here after scaling back, by the same Platform On Leave rule.
+template <typename Body> inline void move_and_slide_for_tick(Body *p_body, double p_tick_delta) {
+    const double steps = physics_steps_in_tick(p_body, p_tick_delta);
+    if (Math::abs(steps - 1.0) < 1e-6) {
+        p_body->move_and_slide();
+        return;
+    }
+    Platform platform = current_platform(p_body);
+    const auto ride = ride_since_last_tick(p_body, platform, p_tick_delta);
+    auto platform_velocity = ride.velocity;
+    ride_platform(p_body, platform, ride.travel - platform_velocity_now(p_body, platform) * (p_tick_delta / steps));
+
+    const auto on_leave = p_body->get_platform_on_leave();
+    p_body->set_platform_on_leave(Body::PLATFORM_ON_LEAVE_DO_NOTHING);
+    p_body->set_velocity(p_body->get_velocity() * steps);
+    p_body->move_and_slide();
+    p_body->set_velocity(p_body->get_velocity() / steps);
+    p_body->set_platform_on_leave(on_leave);
+    remember_platform(p_body, platform);
+
+    if (on_leave == Body::PLATFORM_ON_LEAVE_DO_NOTHING || p_body->is_on_floor() || p_body->is_on_wall()) return;
+    const auto up = p_body->get_up_direction();
+    if (on_leave == Body::PLATFORM_ON_LEAVE_ADD_UPWARD_VELOCITY && platform_velocity.dot(up) < 0.0) {
+        platform_velocity = platform_velocity.slide(up);
+    }
+    p_body->set_velocity(p_body->get_velocity() + platform_velocity);
 }
 
 }  // namespace gdlink

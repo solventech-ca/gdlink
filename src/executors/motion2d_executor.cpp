@@ -147,7 +147,7 @@ void Motion2DExecutor::execute_rotate_2d(Node *target, double speed, double vect
 
 // Native: Force-Based Motion (RigidBody2D)
 
-void Motion2DExecutor::execute_force_2d(Node *target, const gdlink::MotionConfig &c) {
+void Motion2DExecutor::execute_force_2d(Node *target, const gdlink::MotionConfig &c, double delta) {
     RigidBody2D *rigid_body = Object::cast_to<RigidBody2D>(target);
     if (!rigid_body) return;
     const int motion_type = c.kind;
@@ -157,7 +157,8 @@ void Motion2DExecutor::execute_force_2d(Node *target, const gdlink::MotionConfig
     if (motion_type == ROTATE) {
         double torque = c.torque.z;
         if (torque == 0.0) { torque = vector.z * speed * rigid_body->get_mass(); }
-        rigid_body->apply_torque(torque);
+        // A force lasts one physics step; scale it to the steps this logic tick covers.
+        rigid_body->apply_torque(torque * gdlink::physics_steps_in_tick(rigid_body, delta));
     } else if (motion_type == MOVE) {
         Vector2 force = Vector2(c.force.x, c.force.y);
         if (force.length_squared() < 0.0001) { force = Vector2(vector.x, vector.y) * speed * rigid_body->get_mass(); }
@@ -165,7 +166,7 @@ void Motion2DExecutor::execute_force_2d(Node *target, const gdlink::MotionConfig
             Transform2D t = rigid_body->get_global_transform();
             force = t.columns[0] * force.x + t.columns[1] * force.y;
         }
-        rigid_body->apply_central_force(force);
+        rigid_body->apply_central_force(force * gdlink::physics_steps_in_tick(rigid_body, delta));
     }
 }
 
@@ -309,7 +310,7 @@ void Motion2DExecutor::execute(Node *runtime_node) {
             }
             break;
 
-        case FORCE: execute_force_2d(parent, c); break;
+        case FORCE: execute_force_2d(parent, c, delta); break;
 
         case VELOCITY: execute_velocity_2d(parent, c); break;
 
@@ -466,7 +467,7 @@ void Motion2DExecutor::resolve_character_physics(Node *runtime_node, double delt
 
     // --- Move (always, for moving platforms) ---
     if (body->has_method("set_floor_velocity")) body->call("set_floor_velocity", state->get("floor_velocity_2d"));
-    body->move_and_slide();
+    gdlink::move_and_slide_for_tick(body, delta);
     Vector2 floor_velocity = sample_floor_velocity_2d(body);
     state->set("floor_velocity_2d", floor_velocity);
     if (body->has_method("set_floor_velocity")) body->call("set_floor_velocity", floor_velocity);

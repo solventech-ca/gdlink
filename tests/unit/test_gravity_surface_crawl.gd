@@ -130,7 +130,10 @@ func test_a_moving_jump_on_a_wall_hops_along_it():
 		await get_tree().physics_frame
 		f += 1
 	var y0 := body.global_position.y
-	body.velocity = body.up_direction * 3.0 + Vector3.UP * 0.9   # a hop: off the wall at 3 m/s (a hop), moving up along it
+	# A hop: off the wall at 2 m/s, moving up along it. The 9.8 m/s2 pull toward the wall brings it back after
+	# 2^2 / (2 x 9.8) = 0.2 m, inside the 0.4 m Probe, so it stays on the wall. (2.0 used 3 m/s: 0.46 m is beyond the
+	# Probe and falls by design; it only stayed on the wall because motion then covered half of each logic tick.)
+	body.velocity = body.up_direction * 2.0 + Vector3.UP * 0.9
 	var fell := false
 	for g in 90:
 		_tick(rt, false)
