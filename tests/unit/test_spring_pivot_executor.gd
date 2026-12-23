@@ -132,6 +132,8 @@ func test_a_body_on_the_real_surface_of_a_steep_bend_stands_on_it():
 	var runtime: GDLinkRuntimeCompat = c[1]
 	var body: CharacterBody3D = c[2]
 	_pose(leaf, 35.0)
+	# The physics server applies the pose in its next step; after one frame that step may not have run yet.
+	await get_tree().physics_frame
 	await get_tree().physics_frame
 	body.global_position = _surface_point(leaf, 0.0, -1.4)
 	_sim(runtime, {"length": 2.0, "max_bend": 35.0})
