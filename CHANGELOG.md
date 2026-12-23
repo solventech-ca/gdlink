@@ -4,6 +4,17 @@ All notable changes to GDLink. Versions follow `X.Y` for a release line's first 
 
 ## 2.0.1
 
+- Motion3D and Motion2D: Character moves, forces and torques now cover the whole logic tick. When GDLink's logic
+  rate differed from Godot's physics rate (for example the default 60 Hz logic with 120 Hz physics) characters moved
+  and rigid bodies were pushed at the wrong strength (half at 60/120, double at 120/60). Projects running both at the
+  same rate (Godot's default) are unchanged. Surface-gravity crawling turns over the same tick time. Characters on a
+  moving platform are carried exactly as far as the platform moves, also when it turns or changes speed, and keep its
+  speed when they leave it. The body's own Platform Floor Layers, Wall Layers and On Leave settings decide, as in Godot.
+- Moving platforms: a character now stays where it stands on a platform moved by Path or by Motion's Simple Move. On a
+  Simple Move platform the speed counted twice and threw the character forward; on a body below a moved parent it was
+  not carried at all; and with logic at half the physics rate it slid off a Path platform. Simple Move no longer sets the
+  platform's constant velocity, and switches Sync to Physics off on the bodies it moves, as Path does. Both leave Top Level
+  children alone.
 - Radar: new **Mask** (collision layers; also used for line of sight), **Max** (colliders checked per tick, default
   64) and **Signed** (angle output negative to the right, positive to the left) settings. Defaults keep 2.0 behaviour.
   The host's own body no longer uses up a result. When nothing is detected, the distance output now reports the

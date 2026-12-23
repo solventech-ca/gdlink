@@ -37,7 +37,7 @@ private:
     gdlink::BrickConfigCache<gdlink::Motion2DConfig> config_cache;
 
     static void execute_rotate_2d(Node *target, double speed, double vector_z, double delta);
-    static void execute_force_2d(Node *target, const gdlink::MotionConfig &c);
+    static void execute_force_2d(Node *target, const gdlink::MotionConfig &c, double delta);
     static void execute_velocity_2d(Node *target, const gdlink::MotionConfig &c);
     static void execute_character_move_2d(
             Node *runtime_node, Node *target, const gdlink::MotionConfig &c, double delta);

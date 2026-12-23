@@ -188,7 +188,7 @@ void Motion3DExecutor::execute_rotate_3d(
 
 // Native: Force-Based Motion (RigidBody3D)
 
-void Motion3DExecutor::execute_force_3d(Node *target, const gdlink::MotionConfig &c) {
+void Motion3DExecutor::execute_force_3d(Node *target, const gdlink::MotionConfig &c, double delta) {
     RigidBody3D *rigid_body = Object::cast_to<RigidBody3D>(target);
     if (!rigid_body) return;
     const int motion_type = c.kind;
@@ -200,12 +200,13 @@ void Motion3DExecutor::execute_force_3d(Node *target, const gdlink::MotionConfig
         Vector3 torque = c.torque;
         if (torque.length_squared() < 0.0001) { torque = vector * speed * rigid_body->get_mass(); }
         if (use_local) { torque = rigid_body->get_global_transform().basis.xform(torque); }
-        rigid_body->apply_torque(torque);
+        // A force lasts one physics step; scale it to the steps this logic tick covers.
+        rigid_body->apply_torque(torque * gdlink::physics_steps_in_tick(rigid_body, delta));
     } else if (motion_type == MOVE) {
         Vector3 force = c.force;
         if (force.length_squared() < 0.0001) { force = vector * speed * rigid_body->get_mass(); }
         if (use_local) { force = rigid_body->get_global_transform().basis.xform(force); }
-        rigid_body->apply_central_force(force);
+        rigid_body->apply_central_force(force * gdlink::physics_steps_in_tick(rigid_body, delta));
     }
 }
 
@@ -418,7 +419,7 @@ void Motion3DExecutor::execute(Node *runtime_node) {
             }
             break;
 
-        case FORCE: execute_force_3d(parent, c); break;
+        case FORCE: execute_force_3d(parent, c, delta); break;
 
         case VELOCITY: execute_velocity_3d(parent, c); break;
 
@@ -526,7 +527,7 @@ bool pressing_wall(CharacterBody3D *body, const Vector3 &fwd, const Vector3 &up,
 // surface, or nothing near, gives the Gravity brick's vector (world down by default) until the creature touches any
 // surface again, which then becomes its floor. The live direction is written back to _gravity_state.vector so
 // DynaBones, Spring Bones and ProcMo see it.
-Vector3 surface_crawl_gravity(CharacterBody3D *body, Dictionary &gs) {
+Vector3 surface_crawl_gravity(CharacterBody3D *body, Dictionary &gs, double delta) {
     double strength = gs.get("strength", 20.0);
     Vector3 fall = gs.get("fall_vector", gs.get("vector", Vector3(0, -1, 0)));
     fall = fall.length() > 1e-6 ? fall.normalized() : Vector3(0, -1, 0);
@@ -534,7 +535,7 @@ Vector3 surface_crawl_gravity(CharacterBody3D *body, Dictionary &gs) {
     double turn_rate = MAX((double)gs.get("turn_rate", 10.0), 0.0);
     double wall_angle = Math::deg_to_rad((double)gs.get("wall_angle", 35.0));
     uint32_t mask = (uint32_t)(int64_t)gs.get("collision_mask", 1);
-    double delta = 1.0 / MAX((double)Engine::get_singleton()->get_physics_ticks_per_second(), 1.0);
+    // delta = this logic tick's length (the move covers the whole tick, so the up direction turns for all of it).
 
     Dictionary cs = body->get_meta(SURFACE_CRAWL_META, Dictionary());
     Vector3 up = cs.get("up", body->get_up_direction());
@@ -640,14 +641,14 @@ Vector3 surface_crawl_gravity(CharacterBody3D *body, Dictionary &gs) {
 
 }  // namespace
 
-Vector3 Motion3DExecutor::surface_gravity_3d(CharacterBody3D *body, Object *state) {
+Vector3 Motion3DExecutor::surface_gravity_3d(CharacterBody3D *body, Object *state, double delta) {
     Dictionary gravity_state = body->get_meta("_gravity_state", Dictionary());
     if (gravity_state.is_empty() || !(bool)gravity_state.get("active", false)) {
         return Vector3(0, -1, 0) * (double)state->get("gravity");
     }
     String mode = gravity_state.get("mode", "Directional");
     double strength = gravity_state.get("strength", 20.0);
-    if (mode == "Surface") return surface_crawl_gravity(body, gravity_state);
+    if (mode == "Surface") return surface_crawl_gravity(body, gravity_state, delta);
     if (mode == "Directional") {
         Vector3 g_vec = gravity_state.get("vector", Vector3(0, -1, 0));
         return g_vec != Vector3() ? g_vec.normalized() * strength : Vector3();
@@ -736,7 +737,7 @@ void Motion3DExecutor::resolve_character_physics(Node *runtime_node, double delt
 
     // --- Gravity ---
     if (surface_relative && !is_floating) {
-        Vector3 g = surface_gravity_3d(body, state);
+        Vector3 g = surface_gravity_3d(body, state, delta);
         if (g != Vector3()) {
             // Up switches on the tick the Gravity brick changes, even while standing at the base of a wall, so
             // move_and_slide() evaluates the floor against the new surface.
@@ -795,7 +796,7 @@ void Motion3DExecutor::resolve_character_physics(Node *runtime_node, double delt
     if (body->has_method("set_floor_velocity")) body->call("set_floor_velocity", state->get("floor_velocity_3d"));
 
     // Always run physics (required for moving platforms)
-    body->move_and_slide();
+    gdlink::move_and_slide_for_tick(body, delta);
 
     if (surface_relative && !is_floating && (bool)state->get("align_to_surface")) {
         Transform3D xform = body->get_global_transform();

@@ -148,7 +148,7 @@ func test_gravity_relative_climbs_a_wall():
 	for i in 240:
 		runtime.execute_executor(_motion(walk))
 		y_at[i] = host.global_position.y
-	var step := host.get_physics_process_delta_time()   # move_and_slide integrates with the physics step
+	var step: float = runtime._adapter.runtime._tick_delta   # each tick moves for the whole tick (2.0.1)
 	assert_gt(y_at[239], 1.5, "forward climbs the wall once gravity points into it")
 	assert_almost_eq(host.velocity.dot(Vector3.UP), 1.0, 0.001, "walking speed (1 m/s) goes straight up the wall")
 	assert_almost_eq(y_at[239] - y_at[179], 60 * step * 1.0, 0.01, "steady climb at the walk speed")

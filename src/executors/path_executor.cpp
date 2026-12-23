@@ -12,6 +12,8 @@
  */
 
 #include "path_executor.h"
+
+#include "motion_core.h"
 #include "../core/brick_schema.h"
 #include "../core/node_lookup.h"
 #include <godot_cpp/core/class_db.hpp>
@@ -397,21 +399,6 @@ template <typename T> static void apply_platform_velocity(Node *node, const type
     for (int i = 0; i < count; i++) { apply_platform_velocity<T>(node->get_child(i), velocity); }
 }
 
-// --- Disable sync_to_physics on AnimatableBody children ---
-// With sync_to_physics disabled, the AnimatableBody's collision shape still
-// follows the node's global transform automatically.  The physics server tracks
-// the position delta internally and reports it as collider velocity — this is
-// the sole velocity source for CharacterBody riders.  We do NOT set CLV
-// (which would double the reported velocity).
-template <typename T> static void disable_sync_to_physics(Node *node) {
-    if (!node) return;
-    if (typename T::AnimatableBody *body = Object::cast_to<typename T::AnimatableBody>(node)) {
-        if (body->is_sync_to_physics_enabled()) { body->set_sync_to_physics(false); }
-    }
-    int count = node->get_child_count();
-    for (int i = 0; i < count; i++) { disable_sync_to_physics<T>(node->get_child(i)); }
-}
-
 // --- Path execution (2D and 3D) ---
 template <typename T>
 static void execute_path(typename T::Owner *owner, typename T::PathNode *path_node, const gdlink::PathConfig &c,
@@ -422,9 +409,7 @@ static void execute_path(typename T::Owner *owner, typename T::PathNode *path_no
     double path_length = curve->get_baked_length();
     if (path_length <= 0.0) return;
 
-    // Disable sync_to_physics on AnimatableBody children — the physics
-    // server still tracks position deltas internally for velocity reporting
-    disable_sync_to_physics<T>(owner);
+    gdlink::prepare_moving_bodies<typename T::AnimatableBody>(owner);
 
     const double speed = c.speed;
 

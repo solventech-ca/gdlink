@@ -38,11 +38,11 @@ private:
     gdlink::BrickConfigCache<gdlink::Motion3DConfig> config_cache;
 
     static void execute_rotate_3d(Node3D *target, const Vector3 &vector, double speed, bool use_local, double delta);
-    static void execute_force_3d(Node *target, const gdlink::MotionConfig &c);
+    static void execute_force_3d(Node *target, const gdlink::MotionConfig &c, double delta);
     static void execute_velocity_3d(Node *target, const gdlink::MotionConfig &c);
     static void execute_character_move_3d(
             Node *runtime_node, Node3D *target, const gdlink::MotionConfig &c, double delta);
-    static Vector3 surface_gravity_3d(CharacterBody3D *body, Object *state);
+    static Vector3 surface_gravity_3d(CharacterBody3D *body, Object *state, double delta);
     static void set_planar_velocity_3d(CharacterBody3D *body, bool surface_relative, const Vector3 &movement);
     static Vector3 sample_floor_velocity_3d(CharacterBody3D *body);
 
