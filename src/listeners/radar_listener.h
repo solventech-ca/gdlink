@@ -28,6 +28,7 @@ public:
 
     bool evaluate();
     void _on_tick() override;
+    void _resolve_host();
 };
 
 } // namespace godot

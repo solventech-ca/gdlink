@@ -2,6 +2,13 @@
 
 All notable changes to GDLink. Versions follow `X.Y` for a release line's first version and `X.Y.Z` for fixes.
 
+## 2.0.1
+
+- Radar: new **Mask** (collision layers; also used for line of sight), **Max** (colliders checked per tick, default
+  64) and **Signed** (angle output negative to the right, positive to the left) settings. Defaults keep 2.0 behaviour.
+  The host's own body no longer uses up a result. When nothing is detected, the distance output now reports the
+  radar's range instead of 0, so "closer than X" checks no longer fire on an empty radar.
+
 ## 2.0
 
 First open-source release, under the MIT licence. No editions, keys or activation; neither the editor addon nor

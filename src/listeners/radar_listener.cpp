@@ -23,6 +23,8 @@
 #include <godot_cpp/classes/physics_shape_query_parameters2d.hpp>
 #include <godot_cpp/classes/physics_shape_query_parameters3d.hpp>
 #include <godot_cpp/classes/circle_shape2d.hpp>
+#include <godot_cpp/classes/collision_object2d.hpp>
+#include <godot_cpp/classes/collision_object3d.hpp>
 #include <godot_cpp/classes/sphere_shape3d.hpp>
 #include <godot_cpp/classes/world2d.hpp>
 #include <godot_cpp/classes/world3d.hpp>
@@ -58,7 +60,20 @@ GDLINK_BRICK_SCHEMA(RadarListener) {
             .label("Axis")
             .tooltip("Cone direction (local axis)");
     s.prop_float("cone_angle", 90.0).label("Angle").tooltip("FOV cone angle in degrees").pack_group("cone");
-    s.prop_float("distance", 20.0).label("Dist").tooltip("Maximum detection range").pack_group("cone");
+    s.prop_float("distance", 20.0)
+            .label("Dist")
+            .tooltip("Maximum detection range. With nothing detected, Dist Var reports this range.")
+            .pack_group("cone");
+    s.prop_int("collision_mask", 0xFFFFFFFF)
+            .label("Mask")
+            .tooltip("Physics layers the radar can see. The line-of-sight check uses the same layers.");
+    s.prop_int("max_results", 64)
+            .label("Max")
+            .tooltip("Most colliders checked per tick (1-1024). Raise it in scenes with many colliders in range.");
+    s.prop_bool("signed_angle", false)
+            .label("Signed")
+            .tooltip("Angle Var is negative when the closest object is to the right of the axis and positive "
+                     "when it is to the left (around the host's up axis). Off: always 0 or more.");
     s.prop_bool("require_line_of_sight", true)
             .label("LOS")
             .tooltip("Require clear raycast (Line of Sight)")
@@ -145,7 +160,16 @@ RadarListener::~RadarListener() {
     _cached_game_object = nullptr;
 }
 
+void RadarListener::_resolve_host() {
+    if (_cached_runtime_node) return;
+    Node *cpp_mgr = Object::cast_to<Node>(get_parent());
+    if (!cpp_mgr) return;
+    _cached_runtime_node = cpp_mgr->get_parent();
+    if (_cached_runtime_node) { _cached_game_object = _cached_runtime_node->get_parent(); }
+}
+
 bool RadarListener::evaluate() {
+    _resolve_host();
     if (!_cached_game_object) return false;
 
     Dictionary props = get_properties();
@@ -158,6 +182,9 @@ bool RadarListener::evaluate() {
     bool expose_global = props.get("expose_scope", "Local").operator String() == "Global";
     bool invert = props.get("invert", false).operator bool();
     bool verbose = props.get("verbose", false).operator bool();
+    const uint32_t collision_mask = (uint32_t)(int64_t)props.get("collision_mask", (int64_t)0xFFFFFFFF);
+    const int max_results = CLAMP((int)(int64_t)props.get("max_results", 64), 1, 1024);
+    const bool signed_angle = props.get("signed_angle", false).operator bool();
 
     // half-angle cosine threshold (avoids per-hit acos during coarse filter)
     float cos_half = (float)Math::cos(Math::deg_to_rad(cone_angle * 0.5));
@@ -188,13 +215,21 @@ bool RadarListener::evaluate() {
             q->set_transform(parent3d->get_global_transform());
             q->set_collide_with_areas(true);
             q->set_collide_with_bodies(true);
-            results = space->intersect_shape(q, 64);
+            q->set_collision_mask(collision_mask);
+            // The host's own body would only take up a result slot.
+            if (CollisionObject3D *self_body = Object::cast_to<CollisionObject3D>(parent3d)) {
+                TypedArray<RID> exclude;
+                exclude.push_back(self_body->get_rid());
+                q->set_exclude(exclude);
+            }
+            results = space->intersect_shape(q, max_results);
         }
 
         Vector3 origin = parent3d->get_global_position();
         // Cone axis in world space (rotate local axis by node's basis)
         Vector3 axis_world = parent3d->get_global_transform().basis.xform(axis_to_vector3(axis_str));
         if (axis_world.length_squared() > 0.0001f) { axis_world = axis_world.normalized(); }
+        const Vector3 up_world = parent3d->get_global_transform().basis.get_column(1).normalized();
 
         for (int i = 0; i < results.size(); i++) {
             Dictionary r = results[i].operator Dictionary();
@@ -223,6 +258,7 @@ bool RadarListener::evaluate() {
                 ray.instantiate();
                 ray->set_from(origin + to_norm * 0.5f);
                 ray->set_to(n3d->get_global_position());
+                ray->set_collision_mask(collision_mask);
                 Dictionary hit = space->intersect_ray(ray);
                 if (!hit.is_empty()) {
                     Object *hit_obj = hit.get("collider", Variant()).operator Object *();
@@ -234,6 +270,8 @@ bool RadarListener::evaluate() {
             h.node = node;
             h.dist = dist;
             h.angle_deg = (float)Math::rad_to_deg(Math::acos(CLAMP(dot, -1.0f, 1.0f)));
+            // Counter-clockwise around the host's up axis (to the left) is positive.
+            if (signed_angle && up_world.dot(axis_world.cross(to_norm)) < 0.0f) { h.angle_deg = -h.angle_deg; }
             hits.push_back(h);
         }
     }
@@ -256,7 +294,13 @@ bool RadarListener::evaluate() {
             q->set_transform(parent2d->get_global_transform());
             q->set_collide_with_areas(true);
             q->set_collide_with_bodies(true);
-            results = space->intersect_shape(q, 64);
+            q->set_collision_mask(collision_mask);
+            if (CollisionObject2D *self_body = Object::cast_to<CollisionObject2D>(parent2d)) {
+                TypedArray<RID> exclude;
+                exclude.push_back(self_body->get_rid());
+                q->set_exclude(exclude);
+            }
+            results = space->intersect_shape(q, max_results);
         }
 
         Vector2 origin2d = parent2d->get_global_position();
@@ -287,6 +331,7 @@ bool RadarListener::evaluate() {
                 ray.instantiate();
                 ray->set_from(origin2d + to_norm * 0.5f);
                 ray->set_to(n2d->get_global_position());
+                ray->set_collision_mask(collision_mask);
                 Dictionary hit = space->intersect_ray(ray);
                 if (!hit.is_empty()) {
                     Object *hit_obj = hit.get("collider", Variant()).operator Object *();
@@ -298,6 +343,8 @@ bool RadarListener::evaluate() {
             h.node = node;
             h.dist = dist;
             h.angle_deg = (float)Math::rad_to_deg(Math::acos(CLAMP(dot, -1.0f, 1.0f)));
+            // Screen coordinates (y down): a negative cross product is counter-clockwise, to the left.
+            if (signed_angle && axis_world2d.cross(to_norm) > 0.0f) { h.angle_deg = -h.angle_deg; }
             hits.push_back(h);
         }
     }
@@ -332,7 +379,7 @@ expose_and_return:
                     String(""));
             gdlink_store_listener_value(_cached_runtime_node, parent, expose_global,
                     gdlink_listener_output_key(props, "expose_distance_var", "expose_prefix", "distance", "radar"),
-                    0.0);
+                    distance); // nothing within range: report the range, so "closer than X" stays false
             gdlink_store_listener_value(_cached_runtime_node, parent, expose_global,
                     gdlink_listener_output_key(props, "expose_angle_var", "expose_prefix", "angle", "radar"), 0.0);
             gdlink_store_listener_value(_cached_runtime_node, parent, expose_global,
@@ -355,12 +402,6 @@ expose_and_return:
 }
 
 void RadarListener::_on_tick() {
-    if (!_cached_runtime_node) {
-        Node *cpp_mgr = Object::cast_to<Node>(get_parent());
-        if (cpp_mgr) {
-            _cached_runtime_node = cpp_mgr->get_parent();
-            if (_cached_runtime_node) { _cached_game_object = _cached_runtime_node->get_parent(); }
-        }
-    }
+    _resolve_host();
     set_state(evaluate() ? STATE_ACTIVE : STATE_INACTIVE);
 }
