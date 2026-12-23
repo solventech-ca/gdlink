@@ -188,7 +188,7 @@ void TrackToExecutor::execute(Node *runtime_node) {
         if (tracking_speed <= 0.0) {
             ctx3d->set_global_transform(target_transform);
         } else {
-            double delta = ctx3d->get_physics_process_delta_time();
+            double delta = LogicBrick::logic_tick_delta(runtime_node);  // Track To runs once per logic tick
             Quaternion current_quat = Quaternion(current_transform.basis);
             Quaternion target_quat = Quaternion(target_transform.basis);
             Quaternion interpolated = current_quat.slerp(target_quat, tracking_speed * delta);
@@ -217,7 +217,7 @@ void TrackToExecutor::execute(Node *runtime_node) {
         if (tracking_speed <= 0.0) {
             ctx2d->set_global_rotation(angle_to_target);
         } else {
-            double delta = ctx2d->get_physics_process_delta_time();
+            double delta = LogicBrick::logic_tick_delta(runtime_node);  // Track To runs once per logic tick
             double current_rot = ctx2d->get_global_rotation();
             ctx2d->set_global_rotation(
                     Math::lerp_angle((double)current_rot, (double)angle_to_target, (double)(tracking_speed * delta)));

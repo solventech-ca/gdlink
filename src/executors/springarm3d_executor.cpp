@@ -454,7 +454,7 @@ void apply_springarm(SpringArm3D *target, Node *runtime_node, const Dictionary &
                     }
                 }
                 Transform3D current_transform = target->get_global_transform();
-                double delta = runtime_node ? runtime_node->get_physics_process_delta_time() : 0.0;
+                double delta = LogicBrick::logic_tick_delta(runtime_node);  // smoothing over one logic tick
                 double weight = smoothing_speed <= 0.0 ? 1.0 : CLAMP(smoothing_speed * delta, 0.0, 1.0);
 
                 bool smooth_location = enable_smoothing &&

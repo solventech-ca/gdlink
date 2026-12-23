@@ -8,6 +8,13 @@ All notable changes to GDLink. Versions follow `X.Y` for a release line's first 
   64) and **Signed** (angle output negative to the right, positive to the left) settings. Defaults keep 2.0 behaviour.
   The host's own body no longer uses up a result. When nothing is detected, the distance output now reports the
   radar's range instead of 0, so "closer than X" checks no longer fire on an empty radar.
+- Track To, Edit Object (Track To turn rate), Path, Servo, SpringArm3D smoothing, Mouse (gamepad look) and the
+  Movement listener: per-second rates now use the logic tick they run on. With logic and physics at different rates
+  they ran at the wrong speed (half at 60/120), and the Movement listener read speeds from the physics step. Projects
+  running both at the same rate are unchanged.
+- ProcMo: Reel, Glide and swinging on the web line use the logic tick too. With logic slower than physics a held swing
+  was also taken for a new push on every tick, so it never ended, and Reel let a hanging body down at a quarter of its
+  speed.
 
 ## 2.0
 

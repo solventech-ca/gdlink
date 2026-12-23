@@ -1245,11 +1245,16 @@ void ProceduralMotionRig::limit_knee(int p_leg, int p_joint, const Vector3 &p_ax
             Quaternion(Vector3(1, 0, 0), side * (lo + hi) * 0.5 - rest_bend));
 }
 
+void ProceduralMotionRig::set_tick_delta(double p_tick_delta) {
+    const double steps = p_tick_delta * Engine::get_singleton()->get_physics_ticks_per_second();
+    tick_frames = MAX((int64_t)1, (int64_t)Math::ceil(steps - 1e-3));
+}
+
 void ProceduralMotionRig::_physics_process(double p_delta) {
     if (!ready_ok || !host || !body || !is_inside_tree()) return;
     apply_gait();
     int64_t frame = (int64_t)Engine::get_singleton()->get_physics_frames();
-    if (frame - walk_frame <= 2) {
+    if (frame - walk_frame <= tick_frames + 1) {
         if (inactive_k > 0.0) {
             // (Re)start walking: the foot targets become world-space (top_level) so planted feet stay put while
             // the body moves; they go back to their parent when the legs are at rest again.
@@ -1492,6 +1497,8 @@ void ProceduralMotionExecutor::execute(Node *runtime_node) {
                     (int)rig->legs.size(), props.get("gait", "Trot").operator String()));
         }
     }
+    const double tick_delta = LogicBrick::logic_tick_delta(runtime_node);
+    rig->set_tick_delta(tick_delta);
     String action = props.get("action", "Walk").operator String();
     if (action == "Walk") {
         rig->settings = props;
@@ -1522,13 +1529,13 @@ void ProceduralMotionExecutor::execute(Node *runtime_node) {
         if (verbose && started)
             UtilityFunctions::print(vformat("[ProcMo] %s | Tow length=%.2f", String(get_name()), rig->tow_length));
     } else if (action == "Reel") {
-        rig->reel(props, 1.0 / MAX((double)Engine::get_singleton()->get_physics_ticks_per_second(), 1.0));
+        rig->reel(props, tick_delta);
     } else if (action == "Release") {
         String mode = props.get("release_mode", "Drop").operator String();
         bool done = rig->release(props);
         if (verbose && done) UtilityFunctions::print(vformat("[ProcMo] %s | Release %s", String(get_name()), mode));
     } else if (action == "Glide") {
-        rig->glide(props, 1.0 / MAX((double)Engine::get_singleton()->get_physics_ticks_per_second(), 1.0));
+        rig->glide(props, tick_delta);
     } else if (action == "Attack") {
         bool started = rig->start_attack(props);
         if (verbose && started)
@@ -1540,7 +1547,7 @@ void ProceduralMotionExecutor::execute(Node *runtime_node) {
             UtilityFunctions::print(vformat("[ProcMo] %s | Web Hang length=%.2f floor=%.2f", String(get_name()),
                     rig->web_length, rig->web_floor));
     } else if (action == "Web Control") {
-        rig->web_control(props);
+        rig->web_control(props, tick_delta);
         if (verbose)
             UtilityFunctions::print(vformat("[ProcMo] %s | Web Control %s (line %s)", String(get_name()),
                     props.get("web_command", "Hold").operator String(), rig->web_mode));

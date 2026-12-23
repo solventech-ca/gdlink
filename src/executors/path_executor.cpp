@@ -549,22 +549,8 @@ void PathExecutor::execute(Node *runtime_node) {
     Node *path_node = NodeLookup::find_scene_first(path_name, target);
     if (!path_node) return;
 
-    double delta = 0.0;
-    Node *delta_source = runtime_node ? runtime_node : target;
-    if (delta_source) { delta = delta_source->get_physics_process_delta_time(); }
-    if (delta <= 0.0) {
-        Engine *engine = Engine::get_singleton();
-        if (engine) {
-            double ticks = engine->get_physics_ticks_per_second();
-            if (ticks > 0.0) {
-                delta = 1.0 / ticks;
-            } else {
-                delta = 1.0 / 60.0;
-            }
-        } else {
-            delta = 1.0 / 60.0;
-        }
-    }
+    // Path runs once per logic tick: advance by the tick's length (not Godot's physics step).
+    double delta = LogicBrick::logic_tick_delta(runtime_node);
 
     // Verbose logging support
     String label = c.verbose ? String(get_name()) : String();

@@ -639,7 +639,7 @@ void ServoExecutor::execute(Node *runtime_node) {
     double path_desired_distance = Math::max((double)props.get("path_desired_distance", 4.0), 0.1);
     double target_desired_distance = Math::max((double)props.get("target_desired_distance", 8.0), 0.1);
     bool verbose = props.get("verbose", false).operator bool();
-    double delta = Math::max(target->get_physics_process_delta_time(), 0.0001);
+    double delta = Math::max(LogicBrick::logic_tick_delta(runtime_node), 0.0001);  // Servo runs once per logic tick
 
     Node3D *target3d = Object::cast_to<Node3D>(target);
     Node2D *target2d = Object::cast_to<Node2D>(target);

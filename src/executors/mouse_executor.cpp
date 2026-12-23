@@ -222,11 +222,8 @@ static void execute_cursor_visibility(const gdlink::MouseConfig &c, const String
     }
 }
 
-// This tick's length: the runtime's physics step (the Mouse brick runs from the GDLink tick).
-static double runtime_delta(Node *runtime_node) {
-    (void)runtime_node;
-    return 1.0 / MAX((double)Engine::get_singleton()->get_physics_ticks_per_second(), 1.0);
-}
+// This tick's length: the Mouse brick runs once per GDLink logic tick.
+static double runtime_delta(Node *runtime_node) { return LogicBrick::logic_tick_delta(runtime_node); }
 
 static void execute_fps_look(Node *runtime_node, const gdlink::MouseConfig &c, const String &brick_label) {
     Node *parent = runtime_node->get_parent();

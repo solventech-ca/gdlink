@@ -266,6 +266,7 @@ bool ProceduralMotionRig::tow(const Dictionary &p_props) {
     // still stand on it.
     if (PhysicsBody3D *self = Object::cast_to<PhysicsBody3D>(host)) self->add_collision_exception_with(best);
     tow_length = MAX(spin.distance_to(attach), 0.3);
+    tow_reel_time = 0.0;
     return true;
 }
 
@@ -390,11 +391,10 @@ bool ProceduralMotionRig::tow_line_blocked(
 // Reel Speed x tick shorter (in) or, with a negative speed, longer (out) - from 0.3 m up to Tow Range.
 bool ProceduralMotionRig::reel(const Dictionary &p_props, double p_delta) {
     if (!tow_id.is_valid()) return false;
-    double speed = (double)p_props.get("reel_speed", 1.0);
-    double far = MAX((double)tow_settings.get("tow_range", 6.0), 0.3);
-    double before = tow_length;
-    tow_length = CLAMP(tow_length - speed * p_delta, 0.3, far);
-    tow_paid_out += tow_length - before;
+    // The line runs on every physics step of the time this tick covers (update_tow): paid out only on the step the
+    // logic runs on, the body was held still on the steps in between.
+    tow_reel_speed = (double)p_props.get("reel_speed", 1.0);
+    tow_reel_time = MIN(MAX(tow_reel_time, -p_delta) + p_delta, 2.0 * p_delta + get_physics_process_delta_time());
     return true;
 }
 
@@ -438,11 +438,18 @@ void ProceduralMotionRig::update_tow() {
         tow_length = MAX(tow_length, path - 0.3);  // stuck: not following, not falling away
                                                    // (a heavy sled crawling along is still pulled)
     double dt = MAX(get_physics_process_delta_time(), 1e-4);
-    double payout = MAX(tow_paid_out, 0.0) / dt;  // how fast the line is being let out (Reel out)
+    double paid_out = 0.0;
+    if (tow_reel_time > 1e-6) {
+        const double before = tow_length;
+        const double far = MAX((double)tow_settings.get("tow_range", 6.0), 0.3);
+        tow_length = CLAMP(tow_length - tow_reel_speed * dt, 0.3, far);
+        paid_out = tow_length - before;
+        tow_reel_time -= dt;  // a tick of 1.5 steps: the half step too much is taken off the next tick
+    }
+    double payout = MAX(paid_out, 0.0) / dt;  // how fast the line is being let out (Reel out)
     // Let out no faster than the load takes it: right under the pulley the path barely grows as the body starts down,
     // and line paid out into slack let it fall free.
-    if (tow_paid_out > 0.0) tow_length = MIN(tow_length, path + 0.02);
-    tow_paid_out = 0.0;
+    if (paid_out > 0.0) tow_length = MIN(tow_length, path + 0.02);
     double over = path - tow_length;
     // Let down, not dropped: on a line that is (nearly)
     // taut the body moves away from where the line leads no faster than the line is let out.
@@ -851,7 +858,7 @@ void ProceduralMotionRig::update_thread() {
 // Web Control: on the line, Hold stops paying it out, Lower lets it out again (down to the floor),
 // Climb reels back up toward the anchor, Cut lets go (the creature falls with its swing), Swing pushes the pendulum
 // (swing_direction: x = right, z = forward, in the heading the creature hung from).
-void ProceduralMotionRig::web_control(const Dictionary &p_props) {
+void ProceduralMotionRig::web_control(const Dictionary &p_props, double p_delta) {
     if (action != "web") return;
     String cmd = p_props.get("web_command", "Hold");
     if (cmd == "Hold")
@@ -867,15 +874,16 @@ void ProceduralMotionRig::web_control(const Dictionary &p_props) {
         Vector3 r = f.cross(Vector3(0, 1, 0));
         Vector3 w = r * dir.x + f * dir.z;
         double strength = MAX((double)p_props.get("swing_strength", web_swing), 0.0);
-        double dt = 1.0 / MAX((double)Engine::get_singleton()->get_physics_ticks_per_second(), 1.0);
         // One push per press: a held direction pushes for Push Time, then nothing until it is released or the
         // direction changes - height comes from rocking in time with the swing. Two inputs held the same tick (a key
         // and a stick) push once.
         int64_t frame = (int64_t)Engine::get_singleton()->get_physics_frames();
         if (frame == web_push_frame && dir == web_push_dir) return;
-        if (frame - web_push_frame > 1 || dir != web_push_dir) web_push_t = 0.0;
+        if (frame - web_push_frame > tick_frames || dir != web_push_dir) web_push_t = 0.0;
         web_push_frame = frame;
         web_push_dir = dir;
+        // Counted once per physics step, so a faster logic tick still covers the whole step.
+        const double dt = MAX(p_delta, 1.0 / MAX((double)Engine::get_singleton()->get_physics_ticks_per_second(), 1.0));
         web_push_t += dt;
         if (web_push_t > MAX((double)p_props.get("push_time", 0.35), 0.0)) return;
         // Pumping, like a child on a swing: push hard while already swinging that way, lightly against it.

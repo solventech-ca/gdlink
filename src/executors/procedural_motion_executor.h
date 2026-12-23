@@ -69,6 +69,10 @@ public:
     Node *ik = nullptr;
     Dictionary settings;
     int64_t walk_frame = -1000;  // physics frame of the last Walk execute
+    // Physics frames from one logic tick to the next (at least 1): a brick that runs every tick is "still held" as long
+    // as its last run is no older than this.
+    int64_t tick_frames = 1;
+    void set_tick_delta(double p_tick_delta);
     std::vector<Leg> legs;
     bool ready_ok = false;
     bool axes_applied = false;
@@ -162,7 +166,7 @@ public:
     double web_swing = 8.0;
     Vector3 takeoff;  // where the last jump or fall left the surface (web anchor Takeoff)
     Vector3 surface_leave;  // the same, but never a let-go point in mid-air (a web line's anchor)
-    void web_control(const Dictionary &p_props);
+    void web_control(const Dictionary &p_props, double p_delta);
     Vector3 host_velocity() const;
     void update_thread();
     void glide(const Dictionary &p_props, double p_delta);  // Silk Sail (action Glide)
@@ -180,7 +184,8 @@ public:
     Vector3 tow_attach_local;  // where the line holds the towed body (its near side), from its centre
     double tow_yaw = 0.0;  // how far the towed body has turned about world up since it was tied
     bool tow_could_sleep = true;  // the towed body's own can_sleep, given back when let go
-    double tow_paid_out = 0.0;  // line let out by Reel since the last tow update
+    double tow_reel_speed = 0.0;  // Reel: metres per second, + in
+    double tow_reel_time = 0.0;  // seconds Reel still runs: the time its last logic tick covers
     bool tow_wrapped = false;  // the line runs over something (a branch): a pulley
     Vector3 tow_pulley;  // where it goes over
     ObjectID tow_id;  // the towed body (its own slot: the front legs can hold something too)

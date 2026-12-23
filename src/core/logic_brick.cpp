@@ -652,6 +652,20 @@ void LogicBrick::log_variable_debug(Node *runtime_node, Node *brick_node, const 
             brick_label, message);
 }
 
+double LogicBrick::logic_tick_delta(Node *runtime_node) {
+    if (runtime_node) {
+        const Variant tick = runtime_node->get("_tick_delta");
+        if (tick.get_type() == Variant::FLOAT && (double)tick > 0.0) return (double)tick;
+    }
+    // No runtime (a direct call outside a tick): one tick at the default logic rate.
+    return 1.0 / 60.0;
+}
+
+double LogicBrick::logic_tick_delta_from_parent() const {
+    Node *manager = get_parent();
+    return logic_tick_delta(manager ? manager->get_parent() : nullptr);
+}
+
 void LogicBrick::verbose_log(Node *runtime_node, const String &label, const String &message) {
     UtilityFunctions::print(message);
     if (runtime_node && runtime_node->has_method("_visual_debug_log")) {
