@@ -220,6 +220,8 @@ func load_bricks():
 	# out when load_bricks returns.
 	_e.graph_edit.visible = was_visible
 	_e._layout_now()
+	# Once more at the end of the frame: a variable picker (OptionButton) sets its size in a deferred call of the engine's.
+	_e._queue_states_refresh()
 	if _e._editing_node and is_instance_valid(_e._editing_node):
 		_e.view_focus.enter(_e._view_key())
 

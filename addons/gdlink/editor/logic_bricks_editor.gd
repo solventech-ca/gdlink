@@ -58,6 +58,7 @@ var last_loaded_object: Node = null
 var editor_plugin: EditorPlugin = null
 # Track WHICH object is currently loading (prevents save-during-load race condition)
 var loading_brick_object: Node = null
+var _states_refresh_queued := false  # see _queue_states_refresh
 var pending_selected_object: Node = null  # Queue for selection changes while a different object is still loading
 var pending_save_after_load: bool = false  # Queue save requests that occur while an object is loading
 var _header_update_pending: bool = false  # Guard to prevent multiple deferred header updates from queueing
@@ -570,10 +571,25 @@ func _on_connection_removed(_from: String, _to: String):
 func _on_auto_gate_needed(from_node: String, to_node: String):
 	await edits.insert_auto_gate(from_node, to_node)
 
+## One State and layout pass at the end of the frame, however many bricks were added in it (a paste adds many).
+func _queue_states_refresh() -> void:
+	if _states_refresh_queued:
+		return
+	_states_refresh_queued = true
+	_refresh_states.call_deferred()
+
+func _refresh_states() -> void:
+	_states_refresh_queued = false
+	_on_visible_states_changed(state_panel.get_visible_mask())
+
 func _on_brick_created(_brick: BrickNode):
+	# A load or undo apply does all of this once, after it has built every brick. Per brick it is a full pass over the
+	# graph each time: 225 passes, half a minute, to open a graph of 225 bricks.
+	if loading_brick_object != null:
+		return
 	# Ensure current state visibility applies to the new brick (deferred to prevent port cache errors)
 	if state_panel:
-		call_deferred("_on_visible_states_changed", state_panel.get_visible_mask())
+		_queue_states_refresh()
 		state_lanes._update_state_panel_dots()
 
 	loader.save_bricks()

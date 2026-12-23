@@ -26,6 +26,8 @@ All notable changes to GDLink. Versions follow `X.Y` for a release line's first 
 - ProcMo: Reel, Glide and swinging on the web line use the logic tick too. With logic slower than physics a held swing
   was also taken for a new push on every tick, so it never ended, and Reel let a hanging body down at a quarter of its
   speed.
+- Editor: opening or undoing a large graph now batches State visibility and layout updates, so the editor spends less
+  time laying out the same graph repeatedly. Collapsing bricks before saving can further reduce the time needed to open large graphs.
 
 ## 2.0
 
