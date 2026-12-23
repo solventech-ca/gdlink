@@ -92,13 +92,6 @@ struct MotionSample {
     bool has_velocity = false;
 };
 
-double physics_delta() {
-    Engine *engine = Engine::get_singleton();
-    if (!engine) { return 1.0 / 60.0; }
-    double ticks = engine->get_physics_ticks_per_second();
-    return ticks > 0.0 ? 1.0 / ticks : 1.0 / 60.0;
-}
-
 MotionSample read_motion_sample(Node *target) {
     MotionSample sample;
     if (!target) { return sample; }
@@ -214,7 +207,8 @@ bool MovementListener::evaluate() {
     MotionSample sample = read_motion_sample(target);
     if (!sample.has_position && !sample.has_velocity) { return invert; }
 
-    double delta = physics_delta();
+    // Samples are taken once per logic tick, so the change since the last one spans the tick.
+    double delta = logic_tick_delta_from_parent();
     Vector3 velocity = sample.velocity;
     if (!sample.has_velocity) {
         if (!_has_last_sample || !sample.has_position) {

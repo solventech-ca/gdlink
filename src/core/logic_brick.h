@@ -141,6 +141,12 @@ public:
     // A brick's Verbose output: printed, and shown in the in-game Visual Debug console under `label`.
     // Callers decide when to log (Verbose on, throttling); this only delivers the line.
     static void verbose_log(Node *runtime_node, const String &label, const String &message);
+    // Length of the current GDLink logic tick in seconds (1 / gdlink/runtime/logic_tick_rate). Bricks run once per
+    // logic tick, so rates, smoothing and speeds measured from movement use this, not Godot's physics step: the two
+    // differ whenever the logic rate differs from the physics rate (e.g. 60 Hz logic with 120 Hz physics).
+    static double logic_tick_delta(Node *runtime_node);
+    // The same, for a brick that finds its runtime through its parent (listeners: brick -> manager -> runtime).
+    double logic_tick_delta_from_parent() const;
     // A setup problem the user should fix (wrong node type, unsupported material, ...): reported once per node and
     // `key`, as a warning, in the editor and debug exports only. Release exports stay silent.
     static void warn_once(Node *target, const String &key, const String &message);

@@ -322,7 +322,7 @@ static void edit_object_replace_mesh(Node *owner, const Dictionary &props) {
     mesh_node->set("mesh", mesh_resource);
 }
 
-static void edit_object_track_to(Node *owner, const Dictionary &props) {
+static void edit_object_track_to(Node *owner, const Dictionary &props, double tick_delta) {
     String target_mode = props.get("target_mode", "Object").operator String();
     String target_name = props.get("target_object", "").operator String();
     Variant target_position_value = props.get("target_position", Vector3());
@@ -397,7 +397,7 @@ static void edit_object_track_to(Node *owner, const Dictionary &props) {
             double angle = fwd.normalized().signed_angle_to(want.normalized(), up);
             double rate = Math::deg_to_rad((double)props.get("turn_rate", 0.0));
             if (rate > 0.0) {
-                double step = rate / MAX((double)Engine::get_singleton()->get_physics_ticks_per_second(), 1.0);
+                double step = rate * tick_delta;  // degrees per second over one logic tick
                 angle = CLAMP(angle, -step, step);
             }
             Basis turned = Basis(up, angle) * current.basis;
@@ -479,7 +479,7 @@ void EditObjectExecutor::execute(Node *runtime_node) {
             UtilityFunctions::print("[EditObject] ", get_name(), " | Replace Mesh | path=", mesh_path);
         }
     } else if (operation == "Track To") {
-        edit_object_track_to(target, props);
+        edit_object_track_to(target, props, LogicBrick::logic_tick_delta(runtime_node));
         if (verbose) {
             String target_obj = props.get("target_object", "").operator String();
             UtilityFunctions::print("[EditObject] ", get_name(), " | Track To | target=", target_obj);

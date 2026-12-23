@@ -41,7 +41,7 @@ func test_right_stick_turns_the_view():
 	var off := rad_to_deg(absf(yaw.rotation.y - before_off))
 	_stick(0.0, 0.0)
 	gut.p("right stick: 30 ticks at full tilt turned %.1f deg; inside the dead zone %.2f deg; Gamepad Look off %.2f deg" % [turned, drift, off])
-	var expected := 120.0 * 30.0 / Engine.physics_ticks_per_second   # Stick Speed 120 deg/s over 30 physics ticks
+	var expected: float = 120.0 * 30.0 * rt._adapter.runtime._tick_delta   # Stick Speed 120 deg/s over 30 logic ticks
 	assert_almost_eq(turned, expected, 1.0, "120 deg/s at full tilt")
 	assert_lt(drift, 0.01, "dead zone ignores a resting stick")
 	assert_lt(off, 0.01, "Gamepad Look off ignores the stick")

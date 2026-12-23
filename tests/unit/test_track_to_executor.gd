@@ -171,13 +171,14 @@ func test_track_turn_about_up_keeps_the_creature_on_its_surface():
 	gut.p("wall: up %s, +Z %s" % [str(wall_host.global_basis.y), str(wall_host.global_basis.z)])
 	assert_almost_eq(wall_host.global_basis.y.dot(Vector3(1, 0, 0)), 1.0, 0.001, "wall: still standing on the wall")
 	assert_almost_eq(wall_host.global_basis.z.dot(Vector3(0, 1, 0)), 1.0, 0.001, "wall: faces up the wall toward the target")
-	# Turn Rate: 120 Hz physics, 120 deg/s -> 1 deg per call.
+	# Turn Rate: 120 deg/s over one logic tick (2.0.1: the tick, not the physics step) -> 2 deg per call at 60 Hz.
 	var slow := CharacterBody3D.new()
 	add_child_autofree(slow)
-	_edit_track(_make_runtime(slow), {"target_position": Vector3(5, 0, 0), "turn_rate": 120.0})
+	var slow_rt = _make_runtime(slow)
+	_edit_track(slow_rt, {"target_position": Vector3(5, 0, 0), "turn_rate": 120.0})
 	var turned := rad_to_deg(Vector3(0, 0, 1).angle_to(slow.global_basis.z))
 	gut.p("turn rate 120 deg/s: turned %.2f deg in one call" % turned)
-	assert_almost_eq(turned, 120.0 / Engine.physics_ticks_per_second, 0.05, "Turn Rate limits each call")
+	assert_almost_eq(turned, 120.0 * slow_rt._adapter.runtime._tick_delta, 0.05, "Turn Rate limits each call")
 
 
 func test_2d_target_bound_to_vector2_variable_aims_without_warning():

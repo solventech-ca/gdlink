@@ -462,7 +462,7 @@ void ProceduralMotionRig::action_tick(double delta) {
         double ready = smoothstep01(0.3 * air_peak_up, -0.5, v_up);  // 0 rising fast .. 1 falling
         double trail = (1.0 - smoothstep01(0.0, 0.3, act_t)) * (1.0 - ready);
         Vector3 jl = jump_local;
-        bool sailing = (int64_t)Engine::get_singleton()->get_physics_frames() - glide_frame <= 2;
+        bool sailing = (int64_t)Engine::get_singleton()->get_physics_frames() - glide_frame <= tick_frames + 1;
         sail_k = Math::move_toward(sail_k, sailing ? 1.0 : 0.0, delta / 0.2);
         double spread = MAX((double)glide_settings.get("glide_spread", 1.6), 1.0);
         for (Leg &l : legs) {
